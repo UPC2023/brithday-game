@@ -62,12 +62,25 @@ export default function App() {
     }, 600);
   };
 
-  // Candle extinguished
+  // Candle extinguished (guarded against double triggers)
   const handleExtinguish = () => {
-    setCandleLit(false);
+    setCandleLit((prev) => {
+      if (!prev) return false;
+      setTimeout(() => {
+        setStage('CELEBRATING');
+      }, 900);
+      return false;
+    });
+  };
+
+  // Direct tap on candles during WISHING stage
+  const handleCandleTap = () => {
+    if (stage !== 'WISHING' || !candleLit) return;
+    setBlowIntensity(0.9);
+    sound.playBlow();
     setTimeout(() => {
-      setStage('CELEBRATING');
-    }, 900);
+      handleExtinguish();
+    }, 280);
   };
 
   // Restart / Reset
@@ -90,7 +103,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] flex flex-col justify-between selection:bg-amber-200">
+    <div className="min-h-[100dvh] bg-[#faf7f2] flex flex-col justify-between overflow-x-hidden pb-[env(safe-area-inset-bottom)] selection:bg-amber-200">
       {/* Top Header */}
       <TopBar
         stage={stage}
@@ -101,7 +114,7 @@ export default function App() {
       />
 
       {/* Main Interactive Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center px-2 sm:px-4 max-w-5xl w-full mx-auto pb-4">
+      <main className="flex-1 flex flex-col items-center justify-center px-2 sm:px-4 max-w-5xl w-full mx-auto pb-3 sm:pb-4">
         {/* Interactive Room Canvas */}
         <div className="w-full relative flex-1 flex items-center justify-center">
           <RoomCanvas
@@ -111,6 +124,7 @@ export default function App() {
             onHotspotClick={handlePlaceItem}
             candleLit={candleLit}
             blowIntensity={blowIntensity}
+            onCandleTap={handleCandleTap}
           />
         </div>
 

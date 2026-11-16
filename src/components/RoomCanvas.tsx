@@ -10,6 +10,7 @@ interface RoomCanvasProps {
   onHotspotClick: (item: StepId) => void;
   candleLit: boolean;
   blowIntensity: number;
+  onCandleTap?: () => void;
 }
 
 export const RoomCanvas: React.FC<RoomCanvasProps> = ({
@@ -19,6 +20,7 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
   onHotspotClick,
   candleLit,
   blowIntensity,
+  onCandleTap,
 }) => {
   const isWishing = stage === 'WISHING';
   const isCelebrating = stage === 'CELEBRATING';
@@ -46,11 +48,11 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
   const flameSkewX = blowIntensity * 38;
 
   return (
-    <div className="relative w-full h-full max-h-[85vh] sm:max-h-[82vh] aspect-[4/5] sm:aspect-[4/3] md:aspect-[16/10] mx-auto rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 bg-stone-900 select-none">
+    <div className="relative w-full max-w-[min(100%,calc(54dvh*4/3))] sm:max-w-[min(100%,calc(62dvh*4/3))] md:max-w-4xl aspect-[4/3] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 bg-stone-900 select-none">
       <svg
         viewBox="0 0 1000 750"
-        className="w-full h-full object-cover"
-        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full block"
+        preserveAspectRatio="xMidYMid meet"
       >
         <defs>
           {/* Wall Gradient */}
@@ -969,7 +971,7 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
 
       {/* INTERACTIVE GUIDED HOTSPOT (Clean, unobtrusive) */}
       {stage === 'DECORATING' && highlightItem && (
-        <div className="absolute inset-0 z-40 pointer-events-auto">
+        <div className="absolute inset-0 z-40 pointer-events-none">
           <HotspotButton
             item={highlightItem}
             onClick={() => onHotspotClick(highlightItem)}
@@ -995,6 +997,16 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
           />
         )}
       </AnimatePresence>
+
+      {/* Mobile-friendly direct tap target on the candles during WISHING stage */}
+      {isWishing && candleLit && onCandleTap && (
+        <button
+          type="button"
+          onClick={onCandleTap}
+          aria-label="轻点蜡烛吹灭"
+          className="absolute z-40 left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-transparent cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70"
+        />
+      )}
     </div>
   );
 };
@@ -1005,20 +1017,14 @@ interface HotspotButtonProps {
 }
 
 const HotspotButton: React.FC<HotspotButtonProps> = ({ item, onClick }) => {
-  // Coordinates corresponding to the updated positions:
-  // - lights: top wall
-  // - banner: mid wall
-  // - balloons: bottom left on ground
-  // - flowers: left tabletop (firmly above line)
-  // - main_cake: center tabletop (firmly above line)
-  // - mini_cake: right tabletop (firmly above line)
-  const coords: Record<StepId, { top: string; left: string; text: string }> = {
-    lights: { top: '15%', left: '50%', text: '✨ 点击挂上彩灯' },
-    banner: { top: '25%', left: '50%', text: '🎊 点击拉起生日彩带' },
-    balloons: { top: '65%', left: '12%', text: '🎈 点击摆放彩色气球' },
-    flowers: { top: '50%', left: '26%', text: '💐 点击摆上鲜花' },
-    mini_cake: { top: '52%', left: '72%', text: '🧁 点击放上小蛋糕' },
-    main_cake: { top: '46%', left: '50%', text: '🎂 点击放上大蛋糕' },
+  // Coordinates aligned 1:1 with 1000x750 SVG viewBox, clamped on edges so labels never clip on narrow phones
+  const coords: Record<StepId, { top: string; left: string; alignClass: string; text: string }> = {
+    lights: { top: '16%', left: '50%', alignClass: '-translate-x-1/2', text: '✨ 挂上彩灯' },
+    banner: { top: '27%', left: '50%', alignClass: '-translate-x-1/2', text: '🎊 拉起彩带' },
+    balloons: { top: '60%', left: '4%', alignClass: 'translate-x-0', text: '🎈 摆放气球' },
+    flowers: { top: '52%', left: '26%', alignClass: '-translate-x-1/2', text: '💐 摆上鲜花' },
+    mini_cake: { top: '54%', left: '96%', alignClass: '-translate-x-full', text: '🧁 放小蛋糕' },
+    main_cake: { top: '46%', left: '50%', alignClass: '-translate-x-1/2', text: '🎂 放大蛋糕' },
   };
 
   const pos = coords[item];
@@ -1029,16 +1035,16 @@ const HotspotButton: React.FC<HotspotButtonProps> = ({ item, onClick }) => {
       onClick={onClick}
       style={{ top: pos.top, left: pos.left }}
       initial={{ scale: 0, opacity: 0 }}
-      animate={{ scale: [1, 1.08, 1], opacity: 1 }}
+      animate={{ scale: [1, 1.06, 1], opacity: 1 }}
       transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-      className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded-full"
+      className={`pointer-events-auto absolute ${pos.alignClass} -translate-y-1/2 group cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 rounded-full min-h-[44px] flex items-center`}
     >
       <div className="relative flex items-center justify-center">
-        <span className="absolute w-20 h-20 bg-amber-400/40 rounded-full animate-ping pointer-events-none" />
-        <span className="absolute w-14 h-14 bg-amber-300/60 rounded-full pointer-events-none" />
+        <span className="absolute w-16 h-16 sm:w-20 sm:h-20 bg-amber-400/40 rounded-full animate-ping pointer-events-none" />
+        <span className="absolute w-12 h-12 sm:w-14 sm:h-14 bg-amber-300/60 rounded-full pointer-events-none" />
 
-        <div className="relative z-10 flex items-center gap-2 px-4 py-2.5 bg-white/95 text-stone-900 text-xs sm:text-sm font-bold rounded-full shadow-2xl border-2 border-amber-400 backdrop-blur-sm group-hover:scale-110 group-active:scale-95 transition-transform whitespace-nowrap">
-          <span className="text-base sm:text-lg animate-bounce">👉</span>
+        <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-white/95 text-stone-900 text-xs sm:text-sm font-bold rounded-full shadow-2xl border-2 border-amber-400 backdrop-blur-sm group-hover:scale-105 group-active:scale-95 transition-transform whitespace-nowrap">
+          <span className="text-sm sm:text-lg animate-bounce">👉</span>
           <span>{pos.text}</span>
         </div>
       </div>

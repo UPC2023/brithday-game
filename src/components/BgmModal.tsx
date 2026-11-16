@@ -149,29 +149,29 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
   };
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
       <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 18 }}
+        initial={{ opacity: 0, scale: 0.96, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.92 }}
-        className="relative w-full max-w-lg bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-stone-200 text-stone-800 flex flex-col max-h-[92vh]"
+        exit={{ opacity: 0, scale: 0.96, y: 24 }}
+        className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl border border-stone-200 text-stone-800 flex flex-col max-h-[88dvh] overscroll-contain"
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-400 to-amber-400 text-white flex items-center justify-center shadow-xs">
+        <div className="flex items-center justify-between pb-3 border-b border-stone-100 shrink-0 gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-400 to-amber-400 text-white flex items-center justify-center shadow-xs shrink-0">
               <Music className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-bold text-base sm:text-lg text-stone-900">选择背景音乐</h3>
-              <p className="text-xs text-stone-500">游戏页与贺卡页均可自由指定不同音乐</p>
+            <div className="min-w-0">
+              <h3 className="font-bold text-base sm:text-lg text-stone-900 truncate">选择背景音乐</h3>
+              <p className="text-xs text-stone-500 truncate">游戏页与贺卡页均可自由指定不同音乐</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-500 flex items-center justify-center transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-full bg-stone-100 hover:bg-stone-200 active:scale-95 text-stone-500 flex items-center justify-center transition-all cursor-pointer shrink-0"
             aria-label="关闭"
           >
             <X className="w-4 h-4" />
@@ -186,16 +186,16 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
               setActiveTab('game');
               setCustomError(null);
             }}
-            className={`py-2 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === 'game'
                 ? 'bg-white text-amber-700 shadow-sm'
                 : 'text-stone-500 hover:text-stone-800'
             }`}
           >
-            <Gamepad2 className="w-4 h-4" />
+            <Gamepad2 className="w-4 h-4 shrink-0" />
             <span>游戏布置界面</span>
             {sound.activeScene === 'game' && !activeError && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="当前主界面正在播放" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="当前主界面正在播放" />
             )}
           </button>
 
@@ -205,16 +205,16 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
               setActiveTab('card');
               setCustomError(null);
             }}
-            className={`py-2 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === 'card'
                 ? 'bg-white text-purple-700 shadow-sm'
                 : 'text-stone-500 hover:text-stone-800'
             }`}
           >
-            <HeartHandshake className="w-4 h-4" />
+            <HeartHandshake className="w-4 h-4 shrink-0" />
             <span>贺卡祝福界面</span>
             {sound.activeScene === 'card' && !activeError && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="当前主界面正在播放" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="当前主界面正在播放" />
             )}
           </button>
         </div>
@@ -249,13 +249,13 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
                   </p>
 
                   {/* Quick Switch Back to Default Button */}
-                  <div className="mt-2.5 flex items-center gap-2">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={handleResetToDefault}
-                      className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
+                      <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                       <span>切换回默认音乐 ({defaultTrack.name})</span>
                     </button>
                     <button
@@ -264,7 +264,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
                         setCustomError(null);
                         sound.clearError(activeTab);
                       }}
-                      className="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs transition-colors cursor-pointer"
+                      className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs transition-colors cursor-pointer"
                     >
                       忽略提示
                     </button>
@@ -292,7 +292,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
 
         {/* Current Playing Status Bar for Selected Scene */}
         <div
-          className={`mb-3 p-3 rounded-2xl border flex items-center justify-between transition-colors shrink-0 ${
+          className={`mb-3 p-3 rounded-2xl border flex items-center justify-between gap-2 transition-colors shrink-0 ${
             activeError
               ? 'bg-rose-50/70 border-rose-200'
               : activeTab === 'game'
@@ -300,20 +300,20 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
               : 'bg-purple-50/80 border-purple-200/80'
           }`}
         >
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <span className="text-xl animate-bounce">
+          <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
+            <span className="text-xl shrink-0">
               {activeError ? '⚠️' : activeTab === 'game' ? '🎈' : '💌'}
             </span>
-            <div className="truncate">
+            <div className="truncate min-w-0">
               <div className="text-[11px] text-stone-500 flex items-center gap-1.5">
-                <span>{activeTab === 'game' ? '游戏页当前音乐' : '贺卡页当前音乐'}</span>
+                <span className="truncate">{activeTab === 'game' ? '游戏页当前音乐' : '贺卡页当前音乐'}</span>
                 {isThisSceneActive && !activeError && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-200/70 text-stone-600 font-medium">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-200/70 text-stone-600 font-medium shrink-0">
                     当前正在播放
                   </span>
                 )}
                 {activeError && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-rose-200 text-rose-800 font-medium">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-rose-200 text-rose-800 font-medium shrink-0">
                     播放异常
                   </span>
                 )}
@@ -328,7 +328,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
             <button
               type="button"
               onClick={handleTogglePlay}
-              className={`px-3.5 py-1.5 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer ${
                 activeTab === 'game'
                   ? 'bg-amber-500 hover:bg-amber-600'
                   : 'bg-purple-600 hover:bg-purple-700'
@@ -350,13 +350,13 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
         </div>
 
         {/* Candidate Audio Tracks from /public/audio/ */}
-        <div className="space-y-2 mb-3 overflow-y-auto pr-1 flex-1 min-h-[160px]">
+        <div className="space-y-2 mb-3 overflow-y-auto overscroll-contain pr-1 flex-1 min-h-[140px]">
           <div className="text-xs font-semibold text-stone-500 px-1 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur-xs py-1 z-10">
             <span>备选音乐库</span>
             <button
               type="button"
               onClick={handleResetToDefault}
-              className="text-[11px] text-stone-400 hover:text-stone-700 underline cursor-pointer"
+              className="min-h-[36px] px-2 text-[11px] text-stone-400 hover:text-stone-700 underline cursor-pointer"
             >
               一键重置为默认
             </button>
@@ -370,7 +370,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
                 key={track.id}
                 type="button"
                 onClick={() => handleSelectTrack(track)}
-                className={`w-full p-3 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                className={`w-full min-h-[56px] p-3 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 cursor-pointer active:scale-[0.99] ${
                   isSelected
                     ? activeTab === 'game'
                       ? 'bg-amber-50/90 border-amber-400 shadow-xs ring-1 ring-amber-300'
@@ -378,18 +378,18 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
                     : 'bg-stone-50/80 hover:bg-stone-100/90 border-stone-200/70 text-stone-700'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{track.icon}</span>
-                  <div>
-                    <div className="text-sm font-bold text-stone-900 flex items-center gap-1.5">
-                      <span>{track.name}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="text-2xl shrink-0">{track.icon}</span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-stone-900 flex items-center gap-1.5 flex-wrap">
+                      <span className="truncate">{track.name}</span>
                       {track.id === defaultTrack.trackId && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-200/70 text-stone-600 font-normal">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-stone-200/70 text-stone-600 font-normal shrink-0">
                           {activeTab === 'game' ? '游戏默认' : '贺卡默认'}
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-stone-500 mt-0.5">{track.artist}</div>
+                    <div className="text-xs text-stone-500 mt-0.5 truncate">{track.artist}</div>
                   </div>
                 </div>
 
@@ -423,7 +423,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
             type="button"
             disabled={isVerifying}
             onClick={() => fileInputRef.current?.click()}
-            className={`w-full py-2.5 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2 shadow-sm hover:shadow transition-all cursor-pointer ${
+            className={`w-full min-h-[44px] py-2.5 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white flex items-center justify-center gap-2 shadow-sm hover:shadow active:scale-[0.98] transition-all cursor-pointer ${
               activeTab === 'game'
                 ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:opacity-95'
                 : 'bg-gradient-to-r from-purple-600 via-indigo-600 to-rose-600 hover:opacity-95'
@@ -436,19 +436,19 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
               </>
             ) : (
               <>
-                <Upload className="w-4 h-4" />
-                <span>
+                <Upload className="w-4 h-4 shrink-0" />
+                <span className="truncate">
                   {activeTab === 'game' ? '上传游戏页自定义音频 (MP3/M4A)' : '上传贺卡页自定义音频 (MP3/M4A)'}
                 </span>
               </>
             )}
           </button>
-          <div className="flex items-center justify-between text-[11px] text-stone-400 mt-2 px-1">
-            <span>💡 自动通过预加载校验格式与可播放性</span>
+          <div className="flex items-center justify-between text-[11px] text-stone-400 mt-1.5 px-1 gap-2">
+            <span className="truncate">💡 自动通过预加载校验格式与可播放性</span>
             <button
               type="button"
               onClick={handleResetToDefault}
-              className="text-stone-500 hover:text-stone-800 underline cursor-pointer"
+              className="min-h-[36px] px-1 text-stone-500 hover:text-stone-800 underline cursor-pointer shrink-0"
             >
               恢复当前页默认
             </button>

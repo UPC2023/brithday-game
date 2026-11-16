@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+@layer base {
+  html,
+  body {
+    touch-action: manipulation;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balloon-float-left,
+  .balloon-float-right,
+  .balloon-bounce-active {
+    animation: none !important;
+  }
+}
+
 /* Balloon floating breathing animations */
 @keyframes balloonFloatLeft {
   0%, 100% {

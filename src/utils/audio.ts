@@ -18,11 +18,15 @@ interface SceneTrackState {
   trackId: string;
   trackName: string;
   url: string;
-  audio: HTMLAudioElement | null;
+  isBlobUrl?: boolean;
 }
 
 export class AudioController {
   private ctx: AudioContext | null = null;
+  private sharedAudio: HTMLAudioElement | null = null;
+  private currentLoadedUrl: string | null = null;
+  private hasUnlockedAudio: boolean = false;
+
   public isMuted: boolean = false;
   public isMusicPlaying: boolean = false;
   public activeScene: BgmScene = 'game';
@@ -38,152 +42,54 @@ export class AudioController {
       trackId: DEFAULT_AUDIO_CONFIG.game.trackId,
       trackName: DEFAULT_AUDIO_CONFIG.game.name,
       url: DEFAULT_AUDIO_CONFIG.game.url,
-      audio: null,
     },
     card: {
       trackId: DEFAULT_AUDIO_CONFIG.card.trackId,
       trackName: DEFAULT_AUDIO_CONFIG.card.name,
       url: DEFAULT_AUDIO_CONFIG.card.url,
-      audio: null,
     },
   };
 
   public onStateChange?: () => void;
 
   constructor() {
-    // Pre-initialize audio elements for both scenes
-    this.initSceneAudio('game', DEFAULT_AUDIO_CONFIG.game.url);
-    this.initSceneAudio('card', DEFAULT_AUDIO_CONFIG.card.url);
+    this.initSharedAudio();
     this.setupInteractionUnlock();
   }
 
-  private setupInteractionUnlock() {
+  private initSharedAudio() {
     if (typeof window === 'undefined') return;
-    const unlock = () => {
-      if (!this.isMusicPlaying && !this.isMuted) {
-        this.playActiveSceneMusic();
-      }
-    };
-    window.addEventListener('click', unlock, { once: true, passive: true });
-    window.addEventListener('touchstart', unlock, { once: true, passive: true });
-  }
-
-  private initCtx() {
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
-  }
-
-  /**
-   * Fast, accurate audio verification check:
-   * Uses AudioContext to decode audio headers/stream. If a user extracted a video file
-   * and simply renamed it to .mp3, decodeAudioData will catch it immediately within milliseconds.
-   */
-  public static async checkAudioFilePlayable(file: File): Promise<AudioCheckResult> {
-    if (typeof window === 'undefined') return { ok: true };
-
-    const name = file.name.toLowerCase();
-    const validExt = /\.(mp3|m4a|aac|wav|ogg)$/i.test(name);
-    if (!validExt && !file.type.startsWith('audio/')) {
-      return {
-        ok: false,
-        error: `不支持的文件格式 (${file.name})。请上传标准 MP3、M4A、AAC 或 WAV 音频文件。`,
-      };
-    }
-
-    // Try testing decoding with AudioContext
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const testCtx = new AudioCtx();
-        try {
-          const sliceSize = Math.min(file.size, 512 * 1024);
-          const slice = file.slice(0, sliceSize);
-          const buffer = await slice.arrayBuffer();
-          await testCtx.decodeAudioData(buffer);
-          testCtx.close();
-          return { ok: true };
-        } catch {
-          // If first slice failed, test full buffer for files < 4MB
-          if (file.size < 4 * 1024 * 1024) {
-            try {
-              const fullBuffer = await file.arrayBuffer();
-              await testCtx.decodeAudioData(fullBuffer);
-              testCtx.close();
-              return { ok: true };
-            } catch {
-              testCtx.close();
-              return {
-                ok: false,
-                error: '该文件音频解码失败。如果您是从视频提取的音轨，可能仅修改了后缀名而内部仍是视频容器封装，浏览器无法直接播放。建议重新转码为标准 MP3。',
-              };
-            }
-          }
-          testCtx.close();
-          return {
-            ok: false,
-            error: '该文件音频解码异常，浏览器无法识别此编码格式。建议转码为标准 MP3 后再上传。',
-          };
-        }
-      }
-    } catch {
-      // Fallback
-    }
-
-    return { ok: true };
-  }
-
-  public initSceneAudio(scene: BgmScene, url: string) {
-    this.lastErrors[scene] = null;
-
-    // Safely cleanup existing audio without triggering false error events
-    const existing = this.sceneStates[scene].audio;
-    if (existing) {
-      existing.onplay = null;
-      existing.onpause = null;
-      existing.onerror = null;
-      existing.pause();
-      existing.src = '';
-      // Note: Do NOT call existing.load() after clearing src, as that triggers MEDIA_ERR_SRC_NOT_SUPPORTED
-    }
-
-    const audio = new Audio(url);
+    const audio = new Audio();
     audio.loop = true;
     audio.volume = 0.8;
     audio.preload = 'auto';
+    // Prevent iOS fullscreen player quirks
+    audio.setAttribute('playsinline', 'true');
 
     audio.onplay = () => {
-      if (this.activeScene === scene) {
-        this.isMusicPlaying = true;
-        this.lastErrors[scene] = null;
-        this.onStateChange?.();
-      }
+      this.hasUnlockedAudio = true;
+      this.isMusicPlaying = true;
+      this.lastErrors[this.activeScene] = null;
+      this.onStateChange?.();
     };
 
     audio.onpause = () => {
-      if (this.activeScene === scene) {
-        this.isMusicPlaying = false;
-        this.onStateChange?.();
-      }
+      this.isMusicPlaying = false;
+      this.onStateChange?.();
     };
 
-    // Error capture handler with active-element verification
     audio.onerror = () => {
-      // Guard: ignore if this audio element is no longer the active element for this scene
-      if (this.sceneStates[scene].audio !== audio) return;
-      // Guard: ignore if src was cleared or empty
+      const currentUrl = this.sceneStates[this.activeScene].url;
       if (!audio.src || audio.src === '' || audio.src === window.location.href) return;
+      // Only record error if src matches current scene url
+      if (this.currentLoadedUrl !== currentUrl) return;
 
       let message = '音频加载失败或格式不兼容';
       const err = audio.error;
       if (err) {
         switch (err.code) {
           case 1: // MEDIA_ERR_ABORTED
-            return; // Normal abort, do not mark as error
+            return;
           case 2: // MEDIA_ERR_NETWORK
             message = '网络传输错误或音频路径不存在 (404)';
             break;
@@ -197,15 +103,123 @@ export class AudioController {
             message = `音频加载异常 (Code: ${err.code})`;
         }
       }
-      this.lastErrors[scene] = message;
-      if (this.activeScene === scene) {
-        this.isMusicPlaying = false;
-      }
+      this.lastErrors[this.activeScene] = message;
+      this.isMusicPlaying = false;
       this.onStateChange?.();
     };
 
-    this.sceneStates[scene].audio = audio;
-    this.sceneStates[scene].url = url;
+    this.sharedAudio = audio;
+    this.loadSceneUrl('game', DEFAULT_AUDIO_CONFIG.game.url);
+  }
+
+  private loadSceneUrl(scene: BgmScene, url: string) {
+    if (!this.sharedAudio || this.activeScene !== scene) return;
+    if (this.currentLoadedUrl === url && this.sharedAudio.src) return;
+
+    this.currentLoadedUrl = url;
+    this.sharedAudio.src = url;
+    this.sharedAudio.load();
+  }
+
+  private setupInteractionUnlock() {
+    if (typeof window === 'undefined') return;
+    const unlock = () => {
+      this.initCtx();
+      if (!this.hasUnlockedAudio && !this.isMuted && !this.isMusicPlaying) {
+        this.playActiveSceneMusic();
+      }
+      if (this.hasUnlockedAudio) {
+        window.removeEventListener('click', unlock);
+        window.removeEventListener('touchend', unlock);
+      }
+    };
+    window.addEventListener('click', unlock, { passive: true });
+    window.addEventListener('touchend', unlock, { passive: true });
+  }
+
+  private initCtx() {
+    if (typeof window === 'undefined') return;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  /**
+   * Mobile-safe audio verification check:
+   * Uses native HTMLAudioElement metadata/canplay probe instead of partial ArrayBuffer slicing,
+   * avoiding false rejections on mobile M4A/MP3 files > 4MB.
+   */
+  public static checkAudioFilePlayable(file: File): Promise<AudioCheckResult> {
+    if (typeof window === 'undefined') return Promise.resolve({ ok: true });
+
+    const name = file.name.toLowerCase();
+    const validExt = /\.(mp3|m4a|aac|wav|ogg|flac|mp4)$/i.test(name);
+    if (!validExt && !file.type.startsWith('audio/')) {
+      return Promise.resolve({
+        ok: false,
+        error: `不支持的文件格式 (${file.name})。请上传标准 MP3、M4A、AAC 或 WAV 音频文件。`,
+      });
+    }
+
+    return new Promise<AudioCheckResult>((resolve) => {
+      const testUrl = URL.createObjectURL(file);
+      const testAudio = new Audio();
+      let settled = false;
+
+      const cleanup = () => {
+        window.clearTimeout(timer);
+        testAudio.onloadedmetadata = null;
+        testAudio.oncanplay = null;
+        testAudio.onerror = null;
+        testAudio.src = '';
+        URL.revokeObjectURL(testUrl);
+      };
+
+      const finish = (result: AudioCheckResult) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(result);
+      };
+
+      // Mobile browsers sometimes defer full buffering until play; accept once valid extension/mime passes if slow
+      const timer = window.setTimeout(() => {
+        finish({ ok: true });
+      }, 2500);
+
+      testAudio.onloadedmetadata = () => {
+        if (!Number.isNaN(testAudio.duration) && testAudio.duration > 0) {
+          finish({ ok: true, duration: testAudio.duration });
+        }
+      };
+
+      testAudio.oncanplay = () => {
+        finish({ ok: true, duration: testAudio.duration });
+      };
+
+      testAudio.onerror = () => {
+        const err = testAudio.error;
+        if (err && (err.code === 3 || err.code === 4)) {
+          finish({
+            ok: false,
+            error:
+              '该文件音频解码失败。如果您是从视频提取的音轨，可能仅修改了后缀名而内部仍是视频容器封装，浏览器无法直接播放。建议重新转码为标准 MP3。',
+          });
+        } else {
+          finish({ ok: true });
+        }
+      };
+
+      testAudio.preload = 'metadata';
+      testAudio.src = testUrl;
+      testAudio.load();
+    });
   }
 
   public getTrackName(scene: BgmScene): string {
@@ -233,14 +247,19 @@ export class AudioController {
     this.lastErrors[scene] = null;
 
     const state = this.sceneStates[scene];
+    if (state.isBlobUrl && state.url.startsWith('blob:')) {
+      URL.revokeObjectURL(state.url);
+    }
     state.trackId = defaultConfig.trackId;
     state.trackName = defaultConfig.name;
     state.url = defaultConfig.url;
+    state.isBlobUrl = false;
 
-    this.initSceneAudio(scene, defaultConfig.url);
-
-    if (this.activeScene === scene && !this.isMuted) {
-      this.playActiveSceneMusic();
+    if (this.activeScene === scene) {
+      this.loadSceneUrl(scene, defaultConfig.url);
+      if (!this.isMuted) {
+        this.playActiveSceneMusic();
+      }
     }
     this.onStateChange?.();
   }
@@ -249,13 +268,13 @@ export class AudioController {
   public setScene(scene: BgmScene) {
     if (this.activeScene === scene && this.isMusicPlaying) return;
 
-    // Pause old scene audio
-    const oldAudio = this.sceneStates[this.activeScene].audio;
-    if (oldAudio) {
-      oldAudio.pause();
-    }
-
     this.activeScene = scene;
+    const targetUrl = this.sceneStates[scene].url;
+
+    if (this.sharedAudio) {
+      this.sharedAudio.pause();
+      this.loadSceneUrl(scene, targetUrl);
+    }
 
     if (!this.isMuted) {
       this.playActiveSceneMusic();
@@ -268,13 +287,20 @@ export class AudioController {
   // Select one of the candidate tracks from /public/audio/
   public selectCandidateTrack(scene: BgmScene, track: AudioTrackItem) {
     const state = this.sceneStates[scene];
+    if (state.isBlobUrl && state.url.startsWith('blob:')) {
+      URL.revokeObjectURL(state.url);
+    }
     state.trackId = track.id;
     state.trackName = `${track.name} - ${track.artist}`;
+    state.url = track.url;
+    state.isBlobUrl = false;
+    this.lastErrors[scene] = null;
 
-    this.initSceneAudio(scene, track.url);
-
-    if (this.activeScene === scene && !this.isMuted) {
-      this.playActiveSceneMusic();
+    if (this.activeScene === scene) {
+      this.loadSceneUrl(scene, track.url);
+      if (!this.isMuted) {
+        this.playActiveSceneMusic();
+      }
     }
     this.onStateChange?.();
   }
@@ -282,29 +308,40 @@ export class AudioController {
   // Set Custom Local Audio File (from <input type="file">)
   public setCustomAudioFile(scene: BgmScene, file: File) {
     const state = this.sceneStates[scene];
+    if (state.isBlobUrl && state.url.startsWith('blob:')) {
+      URL.revokeObjectURL(state.url);
+    }
     const objectUrl = URL.createObjectURL(file);
     const displayName = file.name.replace(/\.[^/.]+$/, '');
 
     state.trackId = 'custom_upload';
     state.trackName = `${displayName} (本地上传)`;
+    state.url = objectUrl;
+    state.isBlobUrl = true;
+    this.lastErrors[scene] = null;
 
-    this.initSceneAudio(scene, objectUrl);
-
-    if (this.activeScene === scene && !this.isMuted) {
-      this.playActiveSceneMusic();
+    if (this.activeScene === scene) {
+      this.loadSceneUrl(scene, objectUrl);
+      if (!this.isMuted) {
+        this.playActiveSceneMusic();
+      }
     }
     this.onStateChange?.();
   }
 
   // Play Active Scene's music
   public playActiveSceneMusic() {
-    if (this.isMuted) return;
-    const currentAudio = this.sceneStates[this.activeScene].audio;
-    if (!currentAudio) return;
+    if (this.isMuted || !this.sharedAudio) return;
 
-    currentAudio
+    const targetUrl = this.sceneStates[this.activeScene].url;
+    if (this.currentLoadedUrl !== targetUrl) {
+      this.loadSceneUrl(this.activeScene, targetUrl);
+    }
+
+    this.sharedAudio
       .play()
       .then(() => {
+        this.hasUnlockedAudio = true;
         this.isMusicPlaying = true;
         this.lastErrors[this.activeScene] = null;
         this.onStateChange?.();
@@ -312,7 +349,6 @@ export class AudioController {
       .catch((err: unknown) => {
         const error = err as Error | undefined;
         // NotAllowedError (user gesture needed) or AbortError (interrupted by pause / switch)
-        // are standard browser playback lifecycles, NOT file corruption!
         if (error && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
           this.isMusicPlaying = false;
         } else {
@@ -326,6 +362,7 @@ export class AudioController {
 
   // Ensure game music starts on first user click
   public ensureGameMusicPlaying() {
+    this.initCtx();
     if (this.activeScene === 'game' && !this.isMusicPlaying && !this.isMuted) {
       this.playActiveSceneMusic();
     }
@@ -344,13 +381,13 @@ export class AudioController {
 
   public resumeBGM() {
     if (this.isMuted) return;
+    this.initCtx();
     this.playActiveSceneMusic();
   }
 
   public stopBGM() {
-    const audio = this.sceneStates[this.activeScene].audio;
-    if (audio) {
-      audio.pause();
+    if (this.sharedAudio) {
+      this.sharedAudio.pause();
     }
     this.isMusicPlaying = false;
     this.onStateChange?.();

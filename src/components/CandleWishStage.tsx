@@ -21,43 +21,41 @@ export const CandleWishStage: React.FC<CandleWishStageProps> = ({
   const [wishMade, setWishMade] = useState<boolean>(false);
   const detectorRef = useRef<MicBlowDetector | null>(null);
 
+  const startMic = async () => {
+    detectorRef.current?.stop();
+    const detector = new MicBlowDetector({
+      onLevelChange: (lvl) => {
+        setMicLevel(lvl);
+        onBlowIntensityChange(lvl);
+      },
+      onBlowTrigger: () => {
+        handleExtinguish('mic');
+      },
+      onError: (err) => {
+        setMicError(err);
+        setMicActive(false);
+      },
+    });
+    detectorRef.current = detector;
+
+    const success = await detector.start();
+    if (success) {
+      setMicActive(true);
+      setMicError(null);
+    }
+  };
+
   // Auto-initiate microphone check on mount
   useEffect(() => {
-    let detector: MicBlowDetector | null = null;
-
-    const startMic = async () => {
-      detector = new MicBlowDetector({
-        onLevelChange: (lvl) => {
-          setMicLevel(lvl);
-          onBlowIntensityChange(lvl);
-        },
-        onBlowTrigger: () => {
-          handleExtinguish('mic');
-        },
-        onError: (err) => {
-          setMicError(err);
-          setMicActive(false);
-        },
-      });
-      detectorRef.current = detector;
-
-      // Attempt start
-      const success = await detector.start();
-      if (success) {
-        setMicActive(true);
-        setMicError(null);
-      }
-    };
-
     startMic();
 
     return () => {
-      detector?.stop();
+      detectorRef.current?.stop();
       onBlowIntensityChange(0);
     };
   }, []);
 
-  const handleExtinguish = (source: 'mic' | 'button') => {
+  const handleExtinguish = (_source: 'mic' | 'button') => {
     sound.playBlow();
     detectorRef.current?.stop();
     setMicActive(false);
@@ -73,7 +71,7 @@ export const CandleWishStage: React.FC<CandleWishStageProps> = ({
   };
 
   return (
-    <div className="w-full max-w-xl mx-auto px-4 mt-3">
+    <div className="w-full max-w-xl mx-auto px-2 sm:px-4 mt-2.5 sm:mt-3">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -81,32 +79,42 @@ export const CandleWishStage: React.FC<CandleWishStageProps> = ({
       >
         {/* Wish Header */}
         <div className="flex items-center justify-center gap-2 text-amber-300 font-bold text-base sm:text-lg mb-1">
-          <Sparkles className="w-5 h-5 animate-spin" style={{ animationDuration: '6s' }} />
+          <Sparkles className="w-5 h-5" />
           <span>许愿吹蜡烛时刻</span>
-          <Sparkles className="w-5 h-5 animate-spin" style={{ animationDuration: '6s' }} />
+          <Sparkles className="w-5 h-5" />
         </div>
 
-        <p className="text-stone-300 text-xs sm:text-sm mb-4 leading-relaxed max-w-md mx-auto">
+        <p className="text-stone-300 text-xs sm:text-sm mb-3 leading-relaxed max-w-md mx-auto">
           闭上双眼，在心中默许一个美好的生日愿望...
         </p>
 
         {/* Blow Sensor Live Indicator */}
-        <div className="bg-stone-800/80 rounded-2xl p-3 mb-4 border border-stone-700 max-w-md mx-auto">
-          <div className="flex items-center justify-between text-xs text-stone-300 mb-1.5">
-            <div className="flex items-center gap-1.5">
+        <div className="bg-stone-800/80 rounded-2xl p-3 mb-3.5 border border-stone-700 max-w-md mx-auto">
+          <div className="flex items-center justify-between gap-2 text-xs text-stone-300 mb-2">
+            <div className="flex items-center gap-1.5 min-w-0">
               {micActive ? (
                 <>
-                  <Mic className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-                  <span className="text-emerald-300 font-medium">麦克风已就绪：对着手机吹气</span>
+                  <Mic className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-emerald-300 font-medium truncate">麦克风已就绪：对着手机吹气</span>
                 </>
               ) : (
                 <>
-                  <MicOff className="w-3.5 h-3.5 text-stone-400" />
-                  <span className="text-stone-400">麦克风未开启（可直接点击吹灭）</span>
+                  <MicOff className="w-4 h-4 text-stone-400 shrink-0" />
+                  <span className="text-stone-400 truncate">麦克风未开启</span>
                 </>
               )}
             </div>
-            <span className="font-mono text-amber-400">{Math.round(micLevel * 100)}%</span>
+            {!micActive ? (
+              <button
+                type="button"
+                onClick={startMic}
+                className="px-3 py-1.5 min-h-[44px] sm:min-h-[36px] rounded-lg bg-stone-700 hover:bg-stone-600 text-amber-300 text-xs font-medium shrink-0 cursor-pointer active:scale-95 transition-all"
+              >
+                开启麦克风
+              </button>
+            ) : (
+              <span className="font-mono tabular-nums text-amber-400 shrink-0">{Math.round(micLevel * 100)}%</span>
+            )}
           </div>
 
           {/* Blow level bar */}
@@ -120,8 +128,8 @@ export const CandleWishStage: React.FC<CandleWishStageProps> = ({
           </div>
 
           {micError && (
-            <p className="text-[11px] text-amber-300/80 mt-1.5 text-left">
-              💡 提示：{micError}
+            <p className="text-[11px] text-amber-300/80 mt-2 text-left leading-relaxed">
+              💡 可直接点击下方按钮（或轻点屏幕上的蜡烛）吹灭蜡烛。
             </p>
           )}
         </div>
@@ -131,15 +139,15 @@ export const CandleWishStage: React.FC<CandleWishStageProps> = ({
           <button
             type="button"
             onClick={manualBlowPress}
-            className="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-rose-400 to-amber-500 hover:from-amber-300 hover:to-rose-300 text-stone-900 font-extrabold text-sm sm:text-base shadow-lg hover:shadow-amber-500/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-rose-400 to-amber-500 hover:from-amber-300 hover:to-rose-300 text-stone-900 font-extrabold text-sm sm:text-base shadow-lg hover:shadow-amber-500/25 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Wind className="w-5 h-5 animate-pulse" />
+            <Wind className="w-5 h-5" />
             <span>吹灭蜡烛 💨</span>
           </button>
         </div>
 
-        <div className="text-[11px] text-stone-400 mt-2">
-          ✨ 吹一口气，或者直接轻点按钮，愿望马上成真！
+        <div className="text-[11px] text-stone-400 mt-2.5">
+          ✨ 吹一口气、轻点按钮或直接点击蜡烛，愿望马上成真！
         </div>
       </motion.div>
     </div>
