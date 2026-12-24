@@ -1,55 +1,133 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
-import { Sparkles, Heart, RotateCcw, Volume2, VolumeX, Edit3, Check, PartyPopper, Music } from 'lucide-react';
+import { Volume2, VolumeX, Edit3, Check, RotateCcw } from 'lucide-react';
 import { sound } from '../utils/audio';
-import { BlessingContent } from '../types/game';
+import { BlessingContent, MemoryPhoto, ReasonItem } from '../types/game';
+import { CardSceneryBackdrop, CardTopDecorations } from './card/CardSceneryDecor';
+import { MedallionHero } from './card/MedallionHero';
+import { SurpriseEnvelope } from './card/SurpriseEnvelope';
+import { ReasonsGrid, MemoryGallery } from './card/ReasonsAndMemories';
+import { SurpriseGiftBox } from './card/SurpriseGiftBox';
 
 interface CelebrationModalProps {
   onRestart: () => void;
   onOpenBgm: () => void;
 }
 
+interface FloatingHeart {
+  id: number;
+  left: string;
+  size: number;
+  delay: number;
+}
+
+const DEFAULT_REASONS: ReasonItem[] = [
+  {
+    id: 'kindness',
+    title: '您的温柔体贴',
+    description: '总能细心照顾到家里的每个人，把最温暖的包容和耐心留给了我们。',
+  },
+  {
+    id: 'smile',
+    title: '最温暖的笑容',
+    description: '您的笑容永远让人感到安心，一回到家听到您的笑声，所有疲惫都会散去。',
+  },
+  {
+    id: 'support',
+    title: '永远的后盾',
+    description: '无论走到哪里、遇到什么事，您始终在身后默默支持着我们、牵挂着我们。',
+  },
+  {
+    id: 'home',
+    title: '家的幸福感',
+    description: '一桌热腾腾的家常菜、一句轻声的叮嘱，有您在的地方才真正叫做家。',
+  },
+  {
+    id: 'memories',
+    title: '珍贵的陪伴',
+    description: '一起度过的每一个春夏秋冬、每一段平凡又暖心的日常，都是最宝贵的记忆。',
+  },
+  {
+    id: 'unique',
+    title: '独一无二的您',
+    description: '愿您在往后的岁月里，不只照顾别人，更要好好爱自己、常享轻松自在。',
+  },
+];
+
+const INITIAL_MEMORIES: MemoryPhoto[] = [
+  { id: 'm1', url: null, caption: '那一次难忘的相聚' },
+  { id: 'm2', url: null, caption: '笑得最开心的一刻' },
+  { id: 'm3', url: null, caption: '温暖的家庭时光' },
+  { id: 'm4', url: null, caption: '祝愿岁岁常相伴' },
+];
+
 export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, onOpenBgm }) => {
   const [blessing, setBlessing] = useState<BlessingContent>({
     recipient: '妈妈',
     age: 59,
+    letterTitle: '给您的一封生日信',
     mainBlessing: '祝妈妈生日快乐，妈妈身体健康，笑口常开，夜夜好眠，永远健康快乐。',
-    subBlessing: '走过五十九载春华秋实，您总是把最好的温柔留给我们。愿您今后的每一个日子，平安喜乐，岁岁无忧，被世界温柔以待！',
+    subBlessing:
+      '走过五十九载春华秋实，您总是把最好的温柔留给我们。愿您今后的每一个日子，平安喜乐，岁岁无忧，被世界温柔以待！',
     sender: '爱您的全家人',
+    giftTitle: '专属生日心意券',
+    giftMessage: '今日特权：想吃什么您说了算，家人全天陪伴左右，愿您岁岁健康喜乐！',
   });
 
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [memories, setMemories] = useState<MemoryPhoto[]>(INITIAL_MEMORIES);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState<boolean>(true);
   const [trackName, setTrackName] = useState<string>(sound.getTrackName('card'));
+  const [risingHearts, setRisingHearts] = useState<FloatingHeart[]>([]);
 
-  // Trigger grand fireworks and confetti show
-  const fireFireworks = () => {
+  const heartIdRef = useRef(0);
+  const envelopeRef = useRef<HTMLDivElement | null>(null);
+  const createdUrlsRef = useRef<string[]>([]);
+
+  // Trigger golden/crimson confetti + rising hearts (birthday-surprise inspired)
+  const fireCelebration = () => {
     sound.playFirework();
 
+    const palette = ['#ffd166', '#f43f5e', '#ffa8dc', '#fff8f2', '#c084fc'];
     confetti({
-      particleCount: 50,
+      particleCount: 48,
       angle: 60,
-      spread: 60,
-      origin: { x: 0.1, y: 0.75 },
-      colors: ['#c084fc', '#f43f5e', '#fbbf24', '#e879f9', '#818cf8'],
+      spread: 62,
+      origin: { x: 0.1, y: 0.78 },
+      colors: palette,
     });
-
     confetti({
-      particleCount: 50,
+      particleCount: 48,
       angle: 120,
-      spread: 60,
-      origin: { x: 0.9, y: 0.75 },
-      colors: ['#c084fc', '#f43f5e', '#fbbf24', '#e879f9', '#818cf8'],
+      spread: 62,
+      origin: { x: 0.9, y: 0.78 },
+      colors: palette,
+    });
+    confetti({
+      particleCount: 42,
+      spread: 95,
+      origin: { x: 0.5, y: 0.36 },
+      shapes: ['star', 'circle'],
+      colors: ['#ffd166', '#ff6f91', '#fff8f2'],
     });
 
-    confetti({
-      particleCount: 45,
-      spread: 100,
-      origin: { x: 0.5, y: 0.4 },
-      shapes: ['star', 'circle'],
-      colors: ['#ffd700', '#c084fc', '#f472b6', '#a855f7'],
-    });
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const batch: FloatingHeart[] = Array.from({ length: 8 }, (_, idx) => {
+        heartIdRef.current += 1;
+        return {
+          id: heartIdRef.current,
+          left: `${8 + ((idx * 11.5 + Math.random() * 6) % 84)}%`,
+          size: 18 + Math.round(Math.random() * 14),
+          delay: idx * 120,
+        };
+      });
+      setRisingHearts((prev) => [...prev, ...batch]);
+      setTimeout(() => {
+        const ids = new Set(batch.map((h) => h.id));
+        setRisingHearts((prev) => prev.filter((h) => !ids.has(h.id)));
+      }, 3600);
+    }
   };
 
   useEffect(() => {
@@ -64,14 +142,14 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, o
     };
     sound.onStateChange = updateAudioState;
 
-    fireFireworks();
-    const t1 = setTimeout(fireFireworks, 800);
-    const t2 = setTimeout(fireFireworks, 1800);
+    fireCelebration();
+    const t1 = setTimeout(fireCelebration, 900);
 
     return () => {
       clearTimeout(t1);
-      clearTimeout(t2);
       sound.onStateChange = undefined;
+      createdUrlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+      createdUrlsRef.current = [];
     };
   }, []);
 
@@ -87,214 +165,155 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, o
     }
   };
 
+  const handleToggleEdit = (next?: boolean) => {
+    setIsEditing((prev) => {
+      const target = typeof next === 'boolean' ? next : !prev;
+      if (target) {
+        setTimeout(() => {
+          envelopeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+      return target;
+    });
+  };
+
+  const handleUploadHeroPhoto = (url: string) => {
+    createdUrlsRef.current.push(url);
+    setPhotoUrl(url);
+  };
+
+  const handleUploadMemory = (id: string, url: string) => {
+    createdUrlsRef.current.push(url);
+    setMemories((prev) => prev.map((m) => (m.id === id ? { ...m, url } : m)));
+  };
+
+  const handleUpdateCaption = (id: string, caption: string) => {
+    setMemories((prev) => prev.map((m) => (m.id === id ? { ...m, caption } : m)));
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2.5 sm:p-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 bg-black/80 backdrop-blur-md overflow-y-auto overscroll-contain">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: 'spring', damping: 18, stiffness: 120 }}
-        className="relative w-full max-w-lg max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain bg-gradient-to-b from-[#180b2b] via-[#210e3d] to-[#120722] rounded-3xl p-4 sm:p-7 shadow-2xl border border-purple-500/40 text-purple-100 my-auto"
-      >
-        {/* Subtle Ethereal Scorpion Celestial Graphic from reference image */}
-        <div className="absolute inset-0 rounded-3xl pointer-events-none flex items-center justify-center overflow-hidden">
-          <img
-            src="/assets/aistudio/image_ced6fde2.png"
-            alt="Celestial Stardust Artwork"
-            className="w-full h-full object-cover opacity-25 mix-blend-screen scale-110 filter brightness-110 contrast-125"
-          />
-        </div>
+    <div className="fixed inset-0 z-50 bg-[#141852] text-[#fff8f2] overflow-y-auto overflow-x-hidden overscroll-contain">
+      {/* Layer 1: Twilight Bedroom Scenery + Radial Vignette + Floating Stardust (Happy-Birthday-Card inspired) */}
+      <CardSceneryBackdrop />
 
-        {/* Ambient Constellation Stars & Stardust overlay */}
-        <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none opacity-40">
-          <svg viewBox="0 0 500 500" className="w-full h-full">
-            {/* Celestial asterism connecting starlight points */}
-            <polyline
-              points="110,170 150,185 195,205 225,235 250,270 260,320 290,350 330,360 360,345 375,305 355,280"
-              fill="none"
-              stroke="#c084fc"
-              strokeWidth="1.2"
-              strokeDasharray="3 3"
-              opacity="0.6"
-            />
-            {/* Pulsing focal stars */}
-            {[
-              { cx: 110, cy: 170, r: 2.5 },
-              { cx: 150, cy: 185, r: 2 },
-              { cx: 195, cy: 205, r: 4, bright: true }, // Heart star
-              { cx: 225, cy: 235, r: 2.5 },
-              { cx: 250, cy: 270, r: 2.5 },
-              { cx: 260, cy: 320, r: 2 },
-              { cx: 290, cy: 350, r: 2.5 },
-              { cx: 330, cy: 360, r: 2.5 },
-              { cx: 360, cy: 345, r: 2 },
-              { cx: 375, cy: 305, r: 3 },
-              { cx: 355, cy: 280, r: 3.5 },
-            ].map((st, i) => (
-              <g key={`star_${i}`}>
-                <circle cx={st.cx} cy={st.cy} r={st.r} fill={st.bright ? '#fde047' : '#e9d5ff'} />
-                <circle cx={st.cx} cy={st.cy} r={st.r * 2.5} fill={st.bright ? '#f59e0b' : '#c084fc'} opacity="0.4" />
-              </g>
-            ))}
-          </svg>
-        </div>
+      {/* Layer 2: Rising Heart Celebration Burst (birthday-surprise inspired) */}
+      <div className="fixed inset-0 pointer-events-none z-[65] overflow-hidden" aria-hidden="true">
+        {risingHearts.map((heart) => (
+          <span
+            key={heart.id}
+            className="card-heart-rise fixed -bottom-10 text-rose-400 drop-shadow-md select-none"
+            style={{
+              left: heart.left,
+              fontSize: `${heart.size}px`,
+              animationDelay: `${heart.delay}ms`,
+            }}
+          >
+            ♥
+          </span>
+        ))}
+      </div>
 
-        {/* Floating Celebration Header Badge (No explicit text, poetic & subtle) */}
-        <div className="relative z-10 flex items-center justify-center -mt-1 mb-3">
-          <div className="flex items-center gap-2 px-4 py-1.5 bg-gradient-to-r from-purple-800/90 via-indigo-700/90 to-purple-800/90 text-white text-xs sm:text-sm font-semibold rounded-full shadow-lg border border-purple-400/30 whitespace-nowrap backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span className="tracking-wide">星光祈愿 · 岁岁常欢</span>
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-          </div>
-        </div>
-
-        {/* Music & Edit utility controls */}
-        <div className="flex flex-wrap items-center justify-between mb-3 text-purple-300 text-xs relative z-10 gap-2">
+      {/* Compact Sticky Single-Row Utility Bar (<=15% mobile height cap, >=44px mobile touch targets) */}
+      <header className="sticky top-0 z-40 px-3 sm:px-6 py-2 bg-[#0d103a]/75 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0">
             <button
               type="button"
               onClick={toggleMusic}
-              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-950/70 hover:bg-purple-900/80 active:scale-95 text-purple-200 border border-purple-700/40 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-amber-100 border border-white/15 text-xs font-medium active:scale-95 transition-all cursor-pointer min-w-0"
             >
-              {isMusicPlaying ? <Volume2 className="w-4 h-4 text-amber-300 shrink-0" /> : <VolumeX className="w-4 h-4 text-stone-400 shrink-0" />}
-              <span className="max-w-[100px] sm:max-w-[140px] truncate">{trackName}</span>
+              {isMusicPlaying ? (
+                <Volume2 className="w-4 h-4 text-amber-300 shrink-0" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-indigo-200/70 shrink-0" />
+              )}
+              <span className="max-w-[92px] sm:max-w-[160px] truncate">{trackName}</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenBgm}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/80 active:scale-95 text-amber-300 border border-purple-700/40 text-xs font-medium transition-all cursor-pointer shrink-0"
-              title="切换歌曲或上传本地MP3"
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-amber-300/18 hover:bg-amber-300/28 text-amber-200 border border-amber-200/25 text-xs font-medium active:scale-95 transition-all cursor-pointer shrink-0 whitespace-nowrap"
             >
               换歌
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsEditing(!isEditing)}
-            className="flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl bg-purple-950/70 hover:bg-purple-900/80 active:scale-95 text-purple-200 border border-purple-700/40 transition-all cursor-pointer shrink-0"
-          >
-            {isEditing ? <Check className="w-4 h-4 text-emerald-400" /> : <Edit3 className="w-4 h-4 text-amber-300" />}
-            <span>{isEditing ? '保存修改' : '修改祝福'}</span>
-          </button>
-        </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleToggleEdit()}
+              className="flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-[#fff8f2] border border-white/15 text-xs font-medium active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+            >
+              {isEditing ? (
+                <Check className="w-4 h-4 text-emerald-300 shrink-0" />
+              ) : (
+                <Edit3 className="w-4 h-4 text-amber-300 shrink-0" />
+              )}
+              <span>{isEditing ? '保存修改' : '修改祝福'}</span>
+            </button>
 
-        {/* Greeting Letter Body */}
-        <div className="relative z-10 bg-purple-950/50 rounded-2xl p-4 sm:p-6 border border-purple-500/30 shadow-inner backdrop-blur-md">
-          <div className="text-center mb-3">
-            <div className="inline-flex items-center gap-1.5 text-amber-300 font-bold text-xs tracking-wider uppercase mb-1">
-              <Heart className="w-3 h-3 fill-amber-300 text-amber-300" />
-              <span>Happy Birthday</span>
-              <Heart className="w-3 h-3 fill-amber-300 text-amber-300" />
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-rose-200 to-purple-200 font-serif tracking-tight">
-              {blessing.recipient} {blessing.age} 岁生日快乐
-            </h2>
+            <button
+              type="button"
+              onClick={onRestart}
+              aria-label="再布置一次"
+              title="再布置一次"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-full bg-white/10 hover:bg-white/18 text-indigo-100 border border-white/15 flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
           </div>
+        </div>
+      </header>
 
-          {isEditing ? (
-            <div className="space-y-3 text-left">
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">称呼与年龄：</label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={blessing.recipient}
-                    onChange={(e) => setBlessing({ ...blessing, recipient: e.target.value })}
-                    className="flex-1 min-w-0 px-3 py-2 text-base sm:text-sm rounded-lg border border-purple-700 bg-purple-950/80 text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                    placeholder="称呼"
-                  />
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={blessing.age}
-                    onChange={(e) => setBlessing({ ...blessing, age: Number(e.target.value) || 59 })}
-                    className="w-20 px-3 py-2 text-base sm:text-sm rounded-lg border border-purple-700 bg-purple-950/80 text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                    placeholder="年龄"
-                  />
-                </div>
-              </div>
+      {/* Main Scrollable Stage */}
+      <div className="relative z-20 min-h-[calc(100dvh-60px)] pb-[env(safe-area-inset-bottom)]">
+        {/* Top Hanging Bunting Flags & Swaying Side Balloons (Happy-Birthday-Card inspired) */}
+        <CardTopDecorations />
 
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">主要祝福语：</label>
-                <textarea
-                  rows={2}
-                  value={blessing.mainBlessing}
-                  onChange={(e) => setBlessing({ ...blessing, mainBlessing: e.target.value })}
-                  className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-purple-700 bg-purple-950/80 text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">温情寄语：</label>
-                <textarea
-                  rows={3}
-                  value={blessing.subBlessing}
-                  onChange={(e) => setBlessing({ ...blessing, subBlessing: e.target.value })}
-                  className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-purple-700 bg-purple-950/80 text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-purple-300 block mb-1">落款：</label>
-                <input
-                  type="text"
-                  value={blessing.sender}
-                  onChange={(e) => setBlessing({ ...blessing, sender: e.target.value })}
-                  className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-purple-700 bg-purple-950/80 text-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="w-full min-h-[44px] py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm rounded-xl shadow cursor-pointer active:scale-[0.98] transition-all"
-              >
-                保存贺卡
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-3.5 text-center">
-              <div className="bg-purple-950/70 border border-purple-500/30 p-3 sm:p-4 rounded-xl text-amber-200 font-medium text-sm sm:text-base leading-relaxed font-serif shadow-sm">
-                “{blessing.mainBlessing}”
-              </div>
-
-              <p className="text-xs sm:text-sm text-purple-200 leading-relaxed font-serif">
-                {blessing.subBlessing}
-              </p>
-
-              <div className="pt-1 text-right text-xs sm:text-sm font-semibold text-amber-300">
-                — {blessing.sender} 敬上 💐
-              </div>
-            </div>
-          )}
+        {/* Centerpiece Medallion Portrait + Party Hat + Mini Cake w/ 5 Flickering Candles */}
+        <div className="relative z-20 pt-8 sm:pt-10">
+          <MedallionHero
+            blessing={blessing}
+            photoUrl={photoUrl}
+            onUploadPhoto={handleUploadHeroPhoto}
+            onCandleCheer={fireCelebration}
+          />
         </div>
 
-        {/* Interactive Action Buttons */}
-        <div className="relative z-10 mt-5 flex items-center justify-center gap-3 sm:gap-4">
-          {/* Firework button: clean celebratory party popper icon */}
-          <button
-            type="button"
-            onClick={fireFireworks}
-            aria-label="放礼炮"
-            title="放礼炮"
-            className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-2xl bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 hover:scale-105 active:scale-95 text-white shadow-lg flex items-center justify-center cursor-pointer transition-transform border border-amber-300/40 shrink-0"
-          >
-            <PartyPopper className="w-6 h-6 stroke-[2.2]" />
-          </button>
-
-          {/* Re-decorate / Restart */}
-          <button
-            type="button"
-            onClick={onRestart}
-            className="min-h-[48px] px-5 py-3 rounded-2xl bg-purple-950/70 hover:bg-purple-900/80 text-purple-200 hover:text-white font-bold text-xs sm:text-sm border border-purple-600/50 shadow-sm active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4 text-purple-300" />
-            <span>再布置一次 ↺</span>
-          </button>
+        {/* Surprise 1: Interactive 3D Wax-Seal Envelope & Lined Stationery Letter */}
+        <div ref={envelopeRef} id="envelope-section" className="relative z-20">
+          <SurpriseEnvelope
+            blessing={blessing}
+            isEditing={isEditing}
+            onToggleEdit={handleToggleEdit}
+            onUpdateBlessing={setBlessing}
+          />
         </div>
-      </motion.div>
+
+        {/* Surprise 2: 6 Revealable Appreciation Cards */}
+        <div className="relative z-20">
+          <ReasonsGrid reasons={DEFAULT_REASONS} />
+        </div>
+
+        {/* Surprise 3: Keepsake Polaroid Memory Gallery + Lightbox */}
+        <div className="relative z-20">
+          <MemoryGallery
+            memories={memories}
+            onUploadMemory={handleUploadMemory}
+            onUpdateCaption={handleUpdateCaption}
+          />
+        </div>
+
+        {/* Surprise 4: Popping-Lid Gift Box + Bonus Coupon + Wish-Granting Finale */}
+        <div className="relative z-20">
+          <SurpriseGiftBox
+            blessing={blessing}
+            onCelebrate={fireCelebration}
+            onRestart={onRestart}
+          />
+        </div>
+      </div>
     </div>
   );
 };

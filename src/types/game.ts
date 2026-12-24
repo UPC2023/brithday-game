@@ -20,4 +20,19 @@ export interface BlessingContent {
   mainBlessing: string;
   subBlessing: string;
   sender: string;
+  letterTitle?: string;
+  giftTitle?: string;
+  giftMessage?: string;
+}
+
+export interface MemoryPhoto {
+  id: string;
+  url: string | null;
+  caption: string;
+}
+
+export interface ReasonItem {
+  id: string;
+  title: string;
+  description: string;
 }
