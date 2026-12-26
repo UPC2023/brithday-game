@@ -79,7 +79,7 @@ export const DecorateGuide: React.FC<DecorateGuideProps> = ({
                 {activeItems.size} / {DECOR_ITEMS.length}
               </span>
             </div>
-            <p className="text-xs text-stone-500 mt-0.5 line-clamp-1 sm:line-clamp-none">
+            <p className="text-xs text-stone-500 mt-0.5 leading-relaxed">
               {currentStep ? currentStep.hintText : '准备进入暗灯吹蜡烛许愿环节啦！'}
             </p>
           </div>
@@ -110,7 +110,7 @@ export const DecorateGuide: React.FC<DecorateGuideProps> = ({
       </div>
 
       {/* Item Dock Buttons: 3x2 grid on mobile so labels never truncate, 6-col on sm+ */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="grid grid-cols-3 @lg:grid-cols-6 gap-2">
         {DECOR_ITEMS.map((item) => {
           const isDone = activeItems.has(item.id);
           const isCurrent = currentStep?.id === item.id;

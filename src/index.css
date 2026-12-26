@@ -190,3 +190,82 @@
 .font-card-serif {
   font-family: "Noto Serif SC", Georgia, serif;
 }
+
+.birthday {
+  background: radial-gradient(ellipse at 12% 20%, #ffebcd, transparent 55%),
+    linear-gradient(135deg, #fffbf3, #fff1ef);
+  padding-top: env(safe-area-inset-top);
+  overflow-wrap: anywhere;
+}
+.party-layout {
+  display: grid;
+  align-items: center;
+  align-content: center;
+  gap: 16px;
+  width: min(100% - 24px, 680px);
+  margin: auto;
+  padding-block: 8px 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.party-controls { container-type: inline-size; }
+.party-controls > div {
+  padding-inline: 0;
+  margin-top: 0;
+}
+.recipient {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #884829;
+  padding: 4px 16px;
+  border-radius: 16px;
+  background: #fffaf4;
+  border: 1px solid #f0d4ba;
+}
+.recipient input {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+  min-height: 44px;
+  font-weight: 400;
+}
+@media (min-width: 1024px) {
+  .party-layout {
+    width: min(100% - 48px, 1168px);
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 28px;
+  }
+  .party-controls:has(.recipient) {
+    padding: 18px;
+    border-radius: 26px;
+    background: #ffffff80;
+    border: 1px solid white;
+    box-shadow: 0 16px 42px #90472a12;
+  }
+  .party-controls button { min-height: 44px; }
+  .party-controls .grid > button:has(.text-xl) { min-height: 88px; }
+}
+@media (max-width: 639px) {
+  .party-controls > div > .rounded-3xl { padding: 10px; }
+  .party-controls button { min-height: 44px; }
+  .party-controls .grid button { padding-inline: 2px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .music-dialog { display: block; }
+}
+@media (min-width: 700px) and (max-height: 540px) {
+  .party-layout {
+    width: min(100% - 32px, 900px);
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+  .party-layout > :first-child {
+    position: sticky;
+    top: 8px;
+    max-width: 120dvh;
+    margin-inline: auto;
+  }
+  .party-controls > div > .rounded-3xl { padding: 12px; }
+}

@@ -10,6 +10,7 @@ import { ReasonsGrid, MemoryGallery } from './card/ReasonsAndMemories';
 import { SurpriseGiftBox } from './card/SurpriseGiftBox';
 
 interface CelebrationModalProps {
+  recipient: string;
   onRestart: () => void;
   onOpenBgm: () => void;
 }
@@ -22,56 +23,31 @@ interface FloatingHeart {
 }
 
 const DEFAULT_REASONS: ReasonItem[] = [
-  {
-    id: 'kindness',
-    title: '您的温柔体贴',
-    description: '总能细心照顾到家里的每个人，把最温暖的包容和耐心留给了我们。',
-  },
-  {
-    id: 'smile',
-    title: '最温暖的笑容',
-    description: '您的笑容永远让人感到安心，一回到家听到您的笑声，所有疲惫都会散去。',
-  },
-  {
-    id: 'support',
-    title: '永远的后盾',
-    description: '无论走到哪里、遇到什么事，您始终在身后默默支持着我们、牵挂着我们。',
-  },
-  {
-    id: 'home',
-    title: '家的幸福感',
-    description: '一桌热腾腾的家常菜、一句轻声的叮嘱，有您在的地方才真正叫做家。',
-  },
-  {
-    id: 'memories',
-    title: '珍贵的陪伴',
-    description: '一起度过的每一个春夏秋冬、每一段平凡又暖心的日常，都是最宝贵的记忆。',
-  },
-  {
-    id: 'unique',
-    title: '独一无二的您',
-    description: '愿您在往后的岁月里，不只照顾别人，更要好好爱自己、常享轻松自在。',
-  },
+  { id: 'joy', title: '多一点快乐', description: '愿你常遇到让你笑出声的小事，也有人愿意听你讲完。' },
+  { id: 'luck', title: '多一点好运', description: '愿等了很久的消息，恰好在一个平常的午后带来惊喜。' },
+  { id: 'rest', title: '多一点自在', description: '愿你有几个不用设闹钟的早晨，慢慢吃一顿喜欢的早餐。' },
+  { id: 'courage', title: '多一点勇气', description: '愿你有勇气迈出惦记很久的第一步，去试试想做的事。' },
+  { id: 'travel', title: '多一点新鲜', description: '愿你去看看没见过的风景，也在熟悉的街角发现新去处。' },
+  { id: 'peace', title: '多一点安心', description: '愿你每天都能睡个好觉，醒来对新的一天有所期待。' },
 ];
 
 const INITIAL_MEMORIES: MemoryPhoto[] = [
   { id: 'm1', url: null, caption: '那一次难忘的相聚' },
   { id: 'm2', url: null, caption: '笑得最开心的一刻' },
-  { id: 'm3', url: null, caption: '温暖的家庭时光' },
+  { id: 'm3', url: null, caption: '值得纪念的一天' },
   { id: 'm4', url: null, caption: '祝愿岁岁常相伴' },
 ];
 
-export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, onOpenBgm }) => {
+export const CelebrationModal: React.FC<CelebrationModalProps> = ({ recipient, onRestart, onOpenBgm }) => {
   const [blessing, setBlessing] = useState<BlessingContent>({
-    recipient: '妈妈',
-    age: 59,
-    letterTitle: '给您的一封生日信',
-    mainBlessing: '祝妈妈生日快乐，妈妈身体健康，笑口常开，夜夜好眠，永远健康快乐。',
-    subBlessing:
-      '走过五十九载春华秋实，您总是把最好的温柔留给我们。愿您今后的每一个日子，平安喜乐，岁岁无忧，被世界温柔以待！',
-    sender: '爱您的全家人',
+    recipient,
+    age: 0,
+    letterTitle: '给你的一封生日信',
+    mainBlessing: '生日快乐！愿今天许下的心愿，都在新的一岁里慢慢实现。',
+    subBlessing: '把第一块蛋糕留给你。愿往后的日子里，有喜欢的事可以忙，有想见的人可以见，也有足够的时间留给自己。',
+    sender: '为你庆生的人',
     giftTitle: '专属生日心意券',
-    giftMessage: '今日特权：想吃什么您说了算，家人全天陪伴左右，愿您岁岁健康喜乐！',
+    giftMessage: '今天，给自己放个小假，去做一件期待已久的事吧！',
   });
 
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -89,23 +65,24 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, o
   const fireCelebration = () => {
     sound.playFirework();
 
+    const compact = window.innerWidth < 900;
     const palette = ['#ffd166', '#f43f5e', '#ffa8dc', '#fff8f2', '#c084fc'];
     confetti({
-      particleCount: 48,
+      disableForReducedMotion: true, particleCount: compact ? 18 : 48,
       angle: 60,
       spread: 62,
       origin: { x: 0.1, y: 0.78 },
       colors: palette,
     });
     confetti({
-      particleCount: 48,
+      disableForReducedMotion: true, particleCount: compact ? 18 : 48,
       angle: 120,
       spread: 62,
       origin: { x: 0.9, y: 0.78 },
       colors: palette,
     });
     confetti({
-      particleCount: 42,
+      disableForReducedMotion: true, particleCount: compact ? 16 : 42,
       spread: 95,
       origin: { x: 0.5, y: 0.36 },
       shapes: ['star', 'circle'],
@@ -113,7 +90,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, o
     });
 
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const batch: FloatingHeart[] = Array.from({ length: 8 }, (_, idx) => {
+      const batch: FloatingHeart[] = Array.from({ length: compact ? 4 : 8 }, (_, idx) => {
         heartIdRef.current += 1;
         return {
           id: heartIdRef.current,
@@ -143,7 +120,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ onRestart, o
     sound.onStateChange = updateAudioState;
 
     fireCelebration();
-    const t1 = setTimeout(fireCelebration, 900);
+    const t1 = window.innerWidth >= 900 ? window.setTimeout(fireCelebration, 900) : undefined;
 
     return () => {
       clearTimeout(t1);

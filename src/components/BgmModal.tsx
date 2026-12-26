@@ -154,7 +154,7 @@ export const BgmModal: React.FC<BgmModalProps> = ({ isOpen, onClose, initialScen
         initial={{ opacity: 0, scale: 0.96, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 24 }}
-        className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl border border-stone-200 text-stone-800 flex flex-col max-h-[88dvh] overscroll-contain"
+        className="relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl border border-stone-200 text-stone-800 flex flex-col music-dialog max-h-[88dvh] overflow-y-auto overscroll-contain"
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-stone-100 shrink-0 gap-2">

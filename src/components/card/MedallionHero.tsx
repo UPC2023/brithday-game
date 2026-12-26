@@ -113,7 +113,7 @@ export const MedallionHero: React.FC<MedallionHeroProps> = ({
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#252b78] to-[#141852] text-amber-200 px-4">
                 <span className="font-card-serif text-2xl font-bold">{blessing.recipient}</span>
-                <span className="text-xs text-rose-200 mt-1">{blessing.age} 岁</span>
+                <span className="text-xs text-rose-200 mt-1">{blessing.age ? blessing.age + " 岁" : "生日快乐"}</span>
               </div>
             )}
 
@@ -188,7 +188,7 @@ export const MedallionHero: React.FC<MedallionHeroProps> = ({
             textShadow: '0 2px 24px rgba(255, 209, 102, 0.3)',
           }}
         >
-          {blessing.recipient} {blessing.age} 岁生日快乐
+          {blessing.recipient && blessing.recipient !== "你" ? blessing.recipient + "，" : ""}{blessing.age ? blessing.age + " 岁" : ""}生日快乐！
         </h2>
         <p className="text-sm sm:text-base text-indigo-100/80 mt-3 leading-relaxed max-w-md mx-auto">
           下滑拆开封蜡信笺、揭开惊喜卡片与生日礼盒

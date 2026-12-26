@@ -14,6 +14,7 @@ export class MicBlowDetector {
   private analyser: AnalyserNode | null = null;
   private stream: MediaStream | null = null;
   private animFrameId: number | null = null;
+  private cancelled = false;
   private isListening = false;
   private blowAccumulator = 0;
   private callbacks: MicBlowDetectorCallbacks;
@@ -31,7 +32,7 @@ export class MicBlowDetector {
         return false;
       }
 
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
           noiseSuppression: false,
@@ -39,12 +40,18 @@ export class MicBlowDetector {
         },
       });
 
+      if (this.cancelled) {
+        stream.getTracks().forEach(track => track.stop());
+        return false;
+      }
+      this.stream = stream;
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.audioCtx = new AudioCtx();
       if (this.audioCtx.state === 'suspended') {
         await this.audioCtx.resume();
       }
 
+      if (this.cancelled) return false;
       const source = this.audioCtx.createMediaStreamSource(this.stream);
       this.analyser = this.audioCtx.createAnalyser();
       this.analyser.fftSize = 512;
@@ -57,6 +64,8 @@ export class MicBlowDetector {
       this.pollVolume();
       return true;
     } catch (err) {
+      if (this.cancelled) return false;
+      this.stop();
       const msg = err instanceof Error ? err.message : String(err);
       this.callbacks.onError(`麦克风权限未开启或不可用(${msg})，可直接点按钮吹灭哦~`);
       return false;
@@ -96,6 +105,7 @@ export class MicBlowDetector {
   };
 
   public stop() {
+    this.cancelled = true;
     this.isListening = false;
     if (this.animFrameId) {
       cancelAnimationFrame(this.animFrameId);

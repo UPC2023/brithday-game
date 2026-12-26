@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { StepId, GameStage } from '../types/game';
+import { StepId, GameStage, CakeDesign } from '../types/game';
 import { sound } from '../utils/audio';
+import { CakeArtwork } from './CakeArtwork';
 
 interface RoomCanvasProps {
   stage: GameStage;
@@ -9,6 +10,8 @@ interface RoomCanvasProps {
   highlightItem: StepId | null;
   onHotspotClick: (item: StepId) => void;
   candleLit: boolean;
+  litCandles: boolean[];
+  cakeDesign: CakeDesign;
   blowIntensity: number;
   onCandleTap?: () => void;
 }
@@ -19,6 +22,8 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
   highlightItem,
   onHotspotClick,
   candleLit,
+  litCandles,
+  cakeDesign,
   blowIntensity,
   onCandleTap,
 }) => {
@@ -43,12 +48,8 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
     setTimeout(() => setRightBouncing(false), 650);
   };
 
-  // Flame physics reaction
-  const flameScaleY = candleLit ? Math.max(0.2, 1 - blowIntensity * 0.75) : 0;
-  const flameSkewX = blowIntensity * 38;
-
   return (
-    <div className="relative w-full max-w-[min(100%,calc(54dvh*4/3))] sm:max-w-[min(100%,calc(62dvh*4/3))] md:max-w-4xl aspect-[4/3] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 bg-stone-900 select-none">
+    <div className="relative w-full aspect-[4/3] mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-stone-200/80 bg-stone-900 select-none">
       <svg
         viewBox="0 0 1000 750"
         className="w-full h-full block"
@@ -569,387 +570,14 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
           </g>
         )}
 
-        {/* (C) 3-TIER MAIN CAKE 🎂 (Recreated based on reference line art image_3bb72db6.png) */}
+        {/* (C) CUSTOMIZABLE 3-TIER CAKE (patrick-paul/happybirthday drips + Besokus/BirthdayCake luxury toppings & flames) */}
         {activeItems.has('main_cake') && (
-          <g id="decor_main_cake" transform="translate(500, 442)">
-            {/* Cake Base Plate Shadow on Tabletop */}
-            <ellipse cx="0" cy="5" rx="98" ry="20" fill="#2d1d13" opacity="0.38" />
-
-            {/* Golden Round Platter (as in reference drawing) */}
-            <ellipse cx="0" cy="0" rx="95" ry="18" fill="#fde047" stroke="#d97706" strokeWidth="2.5" />
-            <ellipse cx="0" cy="-2" rx="88" ry="14" fill="#fef08a" />
-
-            {/* === TIER 1 (BOTTOM TIER - PINK WITH FESTOON SWAGS & CONTINUOUS RING OF SMALL ROUND CREAM BALLS 一圈小圆) === */}
-            {/* Bottom-most cream: A continuous ring of neat small round cream balls (一圈小圆) */}
-            {[-76, -69, -62, -54, -46, -38, -30, -22, -14, -6, 2, 10, 18, 26, 34, 42, 50, 58, 66, 73, 78].map((bx, i) => {
-              const normX = bx / 78;
-              const curveY = -6 + 5 * (1 - normX * normX);
-              return (
-                <g key={`t1_bot_round_${i}`} transform={`translate(${bx}, ${curveY})`}>
-                  <circle cx="0" cy="0" r="4.6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.1" />
-                  <circle cx="-1.2" cy="-1.3" r="1.3" fill="#ffffff" />
-                  <ellipse cx="0" cy="3.5" rx="3.5" ry="1.2" fill="#000000" opacity="0.06" />
-                </g>
-              );
-            })}
-
-            {/* Pink Cake Body */}
-            <path
-              d="M -78 -64 L -78 -10 Q 0 4 78 -10 L 78 -64 Z"
-              fill="#f472b6"
-              stroke="#db2777"
-              strokeWidth="2"
-            />
-
-            {/* Draped Garland Swags with Rosettes (matching reference drawing line art) */}
-            {/* Swag 1 (Left) */}
-            <path
-              d="M -74 -36 Q -52 -18 -30 -34"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M -74 -30 Q -52 -12 -30 -28"
-              fill="none"
-              stroke="#fbcfe8"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-
-            {/* Swag 2 (Center) */}
-            <path
-              d="M -30 -34 Q 0 -12 30 -34"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M -30 -28 Q 0 -6 30 -28"
-              fill="none"
-              stroke="#fbcfe8"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-
-            {/* Swag 3 (Right) */}
-            <path
-              d="M 30 -34 Q 52 -18 74 -36"
-              fill="none"
-              stroke="#ffffff"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 30 -28 Q 52 -12 74 -30"
-              fill="none"
-              stroke="#fbcfe8"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-
-            {/* Rosette Buttons at Swag Anchors */}
-            {[-74, -30, 30, 74].map((rx, rIdx) => (
-              <g key={`rosette_${rIdx}`} transform={`translate(${rx}, ${rIdx === 0 || rIdx === 3 ? -36 : -34})`}>
-                <circle cx="0" cy="0" r="5" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.2" />
-                <circle cx="0" cy="0" r="2.5" fill="#ffffff" />
-                {/* Hanging pearl drop */}
-                <circle cx="0" cy="7" r="2.5" fill="#ffffff" stroke="#cbd5e1" strokeWidth="0.8" />
-              </g>
-            ))}
-
-            {/* Top of Tier 1 Surface & Decorative Rim (Cherries 🍒, Stars ⭐, Hearts ❤️) */}
-            <ellipse cx="0" cy="-64" rx="78" ry="14" fill="#ffffff" stroke="#db2777" strokeWidth="1.5" />
-            {[-66, -53, -40, -27, -14, 0, 14, 27, 40, 53, 66].map((bx, i) => {
-              const normX = bx / 70;
-              const curveY = -64 + 6 * (1 - normX * normX);
-              const motifType = i % 3; // 0: Cherry, 1: Star, 2: Heart
-              return (
-                <g key={`t1_top_motif_${i}`} transform={`translate(${bx}, ${curveY})`}>
-                  {motifType === 0 && (
-                    <g transform="scale(0.85)">
-                      <path d="M 0 -7 Q 4 -4 2 -1" stroke="#15803d" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-                      <circle cx="2" cy="2" r="3.6" fill="#ef4444" stroke="#991b1b" strokeWidth="0.8" />
-                      <circle cx="1" cy="0.8" r="1.1" fill="#ffffff" opacity="0.9" />
-                    </g>
-                  )}
-                  {motifType === 1 && (
-                    <g transform="scale(0.85)">
-                      <polygon
-                        points="0,-6 1.8,-1.8 6.2,-1.8 2.6,0.9 4,5.2 0,2.6 -4,5.2 -2.6,0.9 -6.2,-1.8 -1.8,-1.8"
-                        fill="#facc15"
-                        stroke="#d97706"
-                        strokeWidth="0.8"
-                      />
-                      <polygon
-                        points="0,-3.8 1.1,-1.1 3.8,-1.1 1.7,0.6 2.5,3.2 0,1.7 -2.5,3.2 -1.7,0.6 -3.8,-1.1 -1.1,-1.1"
-                        fill="#fef08a"
-                      />
-                    </g>
-                  )}
-                  {motifType === 2 && (
-                    <g transform="scale(0.85)">
-                      <path
-                        d="M 0 1 C -4 -4 -6.5 0 0 5.2 C 6.5 0 4 -4 0 1 Z"
-                        fill="#f43f5e"
-                        stroke="#be123c"
-                        strokeWidth="0.8"
-                      />
-                      <circle cx="-1.2" cy="-0.6" r="0.8" fill="#ffffff" opacity="0.85" />
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-
-            {/* === TIER 2 (MIDDLE TIER - SUNNY YELLOW WITH SCALLOPED CREAM, CHERRIES, STARS & HEARTS) === */}
-            {/* Yellow Cake Body */}
-            <path
-              d="M -56 -118 L -56 -64 Q 0 -52 56 -64 L 56 -118 Z"
-              fill="#facc15"
-              stroke="#ca8a04"
-              strokeWidth="2"
-            />
-
-            {/* Middle Tier Scalloped Draped Cream (contained, matching reference drawing) */}
-            <path
-              d="M -56 -118 
-                 Q -44 -98 -32 -108 
-                 Q -16 -92 0 -106 
-                 Q 16 -92 32 -108 
-                 Q 44 -98 56 -118 
-                 L 56 -120 Q 0 -110 -56 -120 Z"
-              fill="#ffffff"
-              stroke="#f1f5f9"
-              strokeWidth="1.5"
-            />
-
-            {/* Celebratory Cherries, Stars & Hearts on Yellow Tier Body (as in reference drawing) */}
-            {/* Left: Twin Cherries with joined stem */}
-            <g transform="translate(-32, -80) scale(0.9)">
-              <path d="M 0 -8 Q -3 -2 -5 3" stroke="#15803d" strokeWidth="1.3" fill="none" />
-              <path d="M 0 -8 Q 3 -2 5 3" stroke="#15803d" strokeWidth="1.3" fill="none" />
-              <ellipse cx="-1" cy="-8" rx="2" ry="1" fill="#22c55e" />
-              <circle cx="-5" cy="4.5" r="4" fill="#dc2626" stroke="#991b1b" strokeWidth="0.9" />
-              <circle cx="-6" cy="3" r="1.1" fill="#ffffff" />
-              <circle cx="5" cy="4.5" r="4" fill="#dc2626" stroke="#991b1b" strokeWidth="0.9" />
-              <circle cx="4" cy="3" r="1.1" fill="#ffffff" />
-            </g>
-
-            {/* Center-Left: Golden Star ⭐ */}
-            <g transform="translate(-14, -84) scale(0.9)">
-              <polygon
-                points="0,-6 1.8,-1.8 6.2,-1.8 2.6,0.9 4,5.2 0,2.6 -4,5.2 -2.6,0.9 -6.2,-1.8 -1.8,-1.8"
-                fill="#facc15"
-                stroke="#b45309"
-                strokeWidth="0.8"
-              />
-              <polygon
-                points="0,-3.8 1.1,-1.1 3.8,-1.1 1.7,0.6 2.5,3.2 0,1.7 -2.5,3.2 -1.7,0.6 -3.8,-1.1 -1.1,-1.1"
-                fill="#fef08a"
-              />
-            </g>
-
-            {/* Center: Heart ❤️ */}
-            <g transform="translate(0, -84) scale(1)">
-              <path d="M 0 1 C -5 -5 -8 0 0 6.5 C 8 0 5 -5 0 1 Z" fill="#ef4444" stroke="#b91c1c" strokeWidth="1.1" />
-              <circle cx="-1.8" cy="-0.8" r="1" fill="#ffffff" opacity="0.85" />
-            </g>
-
-            {/* Center-Right: Golden Star ⭐ */}
-            <g transform="translate(14, -84) scale(0.9)">
-              <polygon
-                points="0,-6 1.8,-1.8 6.2,-1.8 2.6,0.9 4,5.2 0,2.6 -4,5.2 -2.6,0.9 -6.2,-1.8 -1.8,-1.8"
-                fill="#facc15"
-                stroke="#b45309"
-                strokeWidth="0.8"
-              />
-              <polygon
-                points="0,-3.8 1.1,-1.1 3.8,-1.1 1.7,0.6 2.5,3.2 0,1.7 -2.5,3.2 -1.7,0.6 -3.8,-1.1 -1.1,-1.1"
-                fill="#fef08a"
-              />
-            </g>
-
-            {/* Right: Twin Cherries with joined stem 🍒 */}
-            <g transform="translate(32, -80) scale(0.9)">
-              <path d="M 0 -8 Q -3 -2 -5 3" stroke="#15803d" strokeWidth="1.3" fill="none" />
-              <path d="M 0 -8 Q 3 -2 5 3" stroke="#15803d" strokeWidth="1.3" fill="none" />
-              <ellipse cx="1" cy="-8" rx="2" ry="1" fill="#22c55e" />
-              <circle cx="-5" cy="4.5" r="4" fill="#dc2626" stroke="#991b1b" strokeWidth="0.9" />
-              <circle cx="-6" cy="3" r="1.1" fill="#ffffff" />
-              <circle cx="5" cy="4.5" r="4" fill="#dc2626" stroke="#991b1b" strokeWidth="0.9" />
-              <circle cx="4" cy="3" r="1.1" fill="#ffffff" />
-            </g>
-
-            {/* Top of Tier 2 Surface & Decorative Rim (Stars ⭐, Hearts ❤️, Cherries 🍒) */}
-            <ellipse cx="0" cy="-118" rx="56" ry="11" fill="#ffffff" stroke="#ca8a04" strokeWidth="1.5" />
-            {[-46, -33, -20, -7, 7, 20, 33, 46].map((bx, i) => {
-              const normX = bx / 48;
-              const curveY = -118 + 5 * (1 - normX * normX);
-              const motifType = i % 3; // 0: Star, 1: Heart, 2: Cherry
-              return (
-                <g key={`t2_top_motif_${i}`} transform={`translate(${bx}, ${curveY})`}>
-                  {motifType === 0 && (
-                    <g transform="scale(0.8)">
-                      <polygon
-                        points="0,-6 1.8,-1.8 6.2,-1.8 2.6,0.9 4,5.2 0,2.6 -4,5.2 -2.6,0.9 -6.2,-1.8 -1.8,-1.8"
-                        fill="#facc15"
-                        stroke="#d97706"
-                        strokeWidth="0.8"
-                      />
-                      <polygon
-                        points="0,-3.8 1.1,-1.1 3.8,-1.1 1.7,0.6 2.5,3.2 0,1.7 -2.5,3.2 -1.7,0.6 -3.8,-1.1 -1.1,-1.1"
-                        fill="#fef08a"
-                      />
-                    </g>
-                  )}
-                  {motifType === 1 && (
-                    <g transform="scale(0.8)">
-                      <path
-                        d="M 0 1 C -4 -4 -6.5 0 0 5.2 C 6.5 0 4 -4 0 1 Z"
-                        fill="#f43f5e"
-                        stroke="#be123c"
-                        strokeWidth="0.8"
-                      />
-                      <circle cx="-1.2" cy="-0.6" r="0.8" fill="#ffffff" opacity="0.85" />
-                    </g>
-                  )}
-                  {motifType === 2 && (
-                    <g transform="scale(0.8)">
-                      <path d="M 0 -7 Q 4 -4 2 -1" stroke="#15803d" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-                      <circle cx="2" cy="2" r="3.6" fill="#ef4444" stroke="#991b1b" strokeWidth="0.8" />
-                      <circle cx="1" cy="0.8" r="1.1" fill="#ffffff" opacity="0.9" />
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-
-            {/* === TIER 3 (TOP TIER - SKY BLUE WITH SCALLOPED CREAM & WHIPPED ROSETTES) === */}
-            {/* Blue Cake Body */}
-            <path
-              d="M -36 -162 L -36 -118 Q 0 -110 36 -118 L 36 -162 Z"
-              fill="#38bdf8"
-              stroke="#0284c7"
-              strokeWidth="2"
-            />
-
-            {/* Top Tier Scalloped Cream */}
-            <path
-              d="M -36 -162 
-                 Q -24 -148 -12 -154 
-                 Q 0 -144 12 -154 
-                 Q 24 -148 36 -162 
-                 L 36 -164 Q 0 -156 -36 -164 Z"
-              fill="#ffffff"
-              stroke="#f1f5f9"
-              strokeWidth="1.5"
-            />
-
-            {/* Top Tier Cream Top Surface */}
-            <ellipse cx="0" cy="-162" rx="36" ry="8" fill="#ffffff" stroke="#0284c7" strokeWidth="1.5" />
-
-            {/* Swirled Whipped Cream Rosettes Ring on Top (as in reference drawing) */}
-            {[-28, -14, 0, 14, 28].map((rx, rIdx) => (
-              <g key={`top_swirl_${rIdx}`} transform={`translate(${rx}, -166)`}>
-                <ellipse cx="0" cy="0" rx="5.5" ry="3.5" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-                <path d="M -3 0 Q 0 -6 3 0" stroke="#f1f5f9" strokeWidth="1.5" fill="none" />
-              </g>
-            ))}
-
-            {/* 5 ELEGANT CANDLES WITH ANIMATED TEARDROP FLAMES (as in reference drawing) */}
-            {/* Candles 1 to 5: x = -20, -10, 0, 10, 20 */}
-            {[
-              { x: -20, h: 28, delay: 0 },
-              { x: -10, h: 32, delay: 0.1 },
-              { x: 0, h: 36, delay: 0.05, main: true },
-              { x: 10, h: 32, delay: 0.15 },
-              { x: 20, h: 28, delay: 0.08 },
-            ].map((cnd, cIdx) => (
-              <g key={`candle_${cIdx}`} transform={`translate(${cnd.x}, -166)`}>
-                {/* Spiral striped candle stick */}
-                <rect
-                  x="-3"
-                  y={-cnd.h}
-                  width="6"
-                  height={cnd.h}
-                  rx="1.5"
-                  fill="#ef4444"
-                  stroke="#b91c1c"
-                  strokeWidth="1"
-                />
-                <line
-                  x1="-2"
-                  y1={-cnd.h + 2}
-                  x2="2"
-                  y2={-cnd.h + 8}
-                  stroke="#ffffff"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1="-2"
-                  y1={-cnd.h + 10}
-                  x2="2"
-                  y2={-cnd.h + 16}
-                  stroke="#ffffff"
-                  strokeWidth="1.2"
-                />
-                <line
-                  x1="-2"
-                  y1={-cnd.h + 18}
-                  x2="2"
-                  y2={-cnd.h + 24}
-                  stroke="#ffffff"
-                  strokeWidth="1.2"
-                />
-
-                {/* Wick */}
-                <line x1="0" y1={-cnd.h} x2="0" y2={-cnd.h - 5} stroke="#451a03" strokeWidth="1.5" />
-
-                {/* Animated Teardrop Candle Flame */}
-                {candleLit && (
-                  <g
-                    style={{
-                      transformOrigin: `0px ${-cnd.h - 5}px`,
-                      transform: `skewX(${flameSkewX + (cIdx - 2) * 1.5}deg) scaleY(${flameScaleY * (cnd.main ? 1.05 : 0.95)})`,
-                      transition: 'transform 0.08s ease-out',
-                    }}
-                  >
-                    {/* Candle Glow */}
-                    <circle
-                      cx="0"
-                      cy={-cnd.h - 13}
-                      r={cnd.main ? 24 : 16}
-                      fill="#f59e0b"
-                      opacity="0.35"
-                      filter="url(#candleGlow)"
-                    />
-                    {/* Outer Orange Flame */}
-                    <path
-                      d={`M 0 ${-cnd.h - 22} Q -6 ${-cnd.h - 12} 0 ${-cnd.h - 5} Q 6 ${-cnd.h - 12} 0 ${-cnd.h - 22} Z`}
-                      fill="#f97316"
-                    />
-                    {/* Inner Yellow Core */}
-                    <path
-                      d={`M 0 ${-cnd.h - 18} Q -3 ${-cnd.h - 11} 0 ${-cnd.h - 6} Q 3 ${-cnd.h - 11} 0 ${-cnd.h - 18} Z`}
-                      fill="#fef08a"
-                    />
-                    <ellipse cx="0" cy={-cnd.h - 9} rx="1.5" ry="2.5" fill="#ffffff" />
-                  </g>
-                )}
-
-                {/* Smoke Puff when extinguished */}
-                {!candleLit && (
-                  <g opacity="0.75" filter="url(#softGlow)">
-                    <circle cx="0" cy={-cnd.h - 8} r="6" fill="#e2e8f0" />
-                    <circle cx={cIdx % 2 === 0 ? -3 : 3} cy={-cnd.h - 16} r="5" fill="#e2e8f0" opacity="0.6" />
-                  </g>
-                )}
-              </g>
-            ))}
-          </g>
+          <CakeArtwork
+            design={cakeDesign}
+            litCandles={litCandles}
+            blowIntensity={blowIntensity}
+            isWishing={isWishing}
+          />
         )}
 
         {/* 7. SCATTERED CONFETTI ON TABLETOP */}
@@ -991,7 +619,9 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
             className="absolute inset-0 z-35 pointer-events-none"
             style={{
               background: candleLit
-                ? 'radial-gradient(circle at 50% 46%, rgba(254, 240, 138, 0.3) 0%, rgba(245, 158, 11, 0.16) 28%, rgba(15, 23, 42, 0.88) 75%, rgba(2, 6, 23, 0.95) 100%)'
+                ? cakeDesign.glowTheme === 'starlight'
+                  ? 'radial-gradient(circle at 50% 46%, rgba(165, 216, 255, 0.34) 0%, rgba(56, 189, 248, 0.16) 28%, rgba(15, 23, 42, 0.9) 75%, rgba(2, 6, 23, 0.96) 100%)'
+                  : 'radial-gradient(circle at 50% 46%, rgba(254, 240, 138, 0.32) 0%, rgba(245, 158, 11, 0.18) 28%, rgba(15, 23, 42, 0.88) 75%, rgba(2, 6, 23, 0.95) 100%)'
                 : 'rgba(2, 6, 23, 0.92)',
             }}
           />
@@ -1004,7 +634,7 @@ export const RoomCanvas: React.FC<RoomCanvasProps> = ({
           type="button"
           onClick={onCandleTap}
           aria-label="轻点蜡烛吹灭"
-          className="absolute z-40 left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-transparent cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70"
+          className="absolute z-40 left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-transparent cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70"
         />
       )}
     </div>

@@ -114,7 +114,7 @@ export const SurpriseGiftBox: React.FC<SurpriseGiftBoxProps> = ({
                 <span>{blessing.giftTitle || '专属生日心意券'}</span>
               </div>
               <p className="font-card-serif text-base sm:text-lg font-bold text-[#6b0d1b] leading-relaxed">
-                {blessing.giftMessage || '今日特权：想吃什么您说了算，家人全天陪伴左右，愿您岁岁健康喜乐！'}
+                {blessing.giftMessage || '今天，给自己放个小假吧！'}
               </p>
             </motion.div>
           )}
@@ -135,7 +135,7 @@ export const SurpriseGiftBox: React.FC<SurpriseGiftBoxProps> = ({
             {wishGranted ? (
               <>
                 <Check className="w-4 h-4 stroke-[2.5]" />
-                <span>愿望已实现，祝您如愿</span>
+                <span>愿望已实现，祝你如愿</span>
               </>
             ) : (
               <>
@@ -156,7 +156,7 @@ export const SurpriseGiftBox: React.FC<SurpriseGiftBoxProps> = ({
         </div>
 
         <p className="mt-6 text-xs text-indigo-200/65">
-          用心准备 · 献给最爱的{blessing.recipient}
+          用心准备 · 送给{blessing.recipient}
         </p>
       </div>
     </section>

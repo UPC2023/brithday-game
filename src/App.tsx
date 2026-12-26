@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { StepId, GameStage } from './types/game';
+import React, { useEffect, useRef, useState } from 'react';
+import { StepId, GameStage, CakeDesign } from './types/game';
 import { RoomCanvas } from './components/RoomCanvas';
 import { DecorateGuide, DECOR_ITEMS } from './components/DecorateGuide';
 import { CandleWishStage } from './components/CandleWishStage';
@@ -8,14 +8,44 @@ import { TopBar } from './components/TopBar';
 import { BgmModal } from './components/BgmModal';
 import { sound, BgmScene } from './utils/audio';
 
+const DEFAULT_CAKE_DESIGN: CakeDesign = {
+  flavor: 'chocolate',
+  glowTheme: 'warm',
+  candleCount: 5,
+  toppings: ['cream', 'fruit', 'gold'],
+};
+
 export default function App() {
+  const [recipient, setRecipient] = useState('');
   const [stage, setStage] = useState<GameStage>('DECORATING');
   const [activeItems, setActiveItems] = useState<Set<StepId>>(new Set());
-  const [candleLit, setCandleLit] = useState<boolean>(true);
+  const [cakeDesign, setCakeDesign] = useState<CakeDesign>(DEFAULT_CAKE_DESIGN);
+  const [litCandles, setLitCandles] = useState<boolean[]>([true, true, true, true, true]);
+  const [isExtinguishing, setIsExtinguishing] = useState<boolean>(false);
   const [blowIntensity, setBlowIntensity] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [isBgmModalOpen, setIsBgmModalOpen] = useState<boolean>(false);
   const [bgmInitialScene, setBgmInitialScene] = useState<BgmScene>('game');
+  const timersRef = useRef<number[]>([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => clearTimers();
+  }, []);
+
+  const candleLit = litCandles.some(Boolean);
+
+  // Sync litCandles array length whenever user changes candleCount before blowing out
+  const handleUpdateCakeDesign = (next: CakeDesign) => {
+    setCakeDesign(next);
+    if (!isExtinguishing && next.candleCount !== litCandles.length) {
+      setLitCandles(Array(next.candleCount).fill(true));
+    }
+  };
 
   // Current item to guide user to click
   const nextItemToPlace = DECOR_ITEMS.find((it) => !activeItems.has(it.id))?.id || null;
@@ -40,54 +70,69 @@ export default function App() {
 
     // Check if all items are decorated
     if (updated.size === DECOR_ITEMS.length) {
-      setTimeout(() => {
-        // Transition to wishing stage: lights dim, candles ignite
+      const t = window.setTimeout(() => {
         sound.playLightCandle();
+        setLitCandles(Array(cakeDesign.candleCount).fill(true));
+        setIsExtinguishing(false);
         setStage('WISHING');
-        setCandleLit(true);
       }, 700);
+      timersRef.current.push(t);
     }
   };
 
   // One-click decorate all
   const handleAutoDecorateAll = () => {
+    if (!nextItemToPlace) return;
     sound.ensureGameMusicPlaying();
     sound.playSparkle();
     const all = new Set(DECOR_ITEMS.map((d) => d.id));
     setActiveItems(all);
-    setTimeout(() => {
+    const t = window.setTimeout(() => {
       sound.playLightCandle();
+      setLitCandles(Array(cakeDesign.candleCount).fill(true));
+      setIsExtinguishing(false);
       setStage('WISHING');
-      setCandleLit(true);
     }, 600);
+    timersRef.current.push(t);
   };
 
-  // Candle extinguished (guarded against double triggers)
+  // Sequential candle-by-candle blowout (patrick-paul/happybirthday inspired)
   const handleExtinguish = () => {
-    setCandleLit((prev) => {
-      if (!prev) return false;
-      setTimeout(() => {
-        setStage('CELEBRATING');
-      }, 900);
-      return false;
-    });
+    if (isExtinguishing || !candleLit) return;
+    setIsExtinguishing(true);
+    clearTimers();
+
+    const total = cakeDesign.candleCount;
+    for (let i = 0; i < total; i++) {
+      const t = window.setTimeout(() => {
+        setLitCandles((prev) => prev.map((val, idx) => (idx === i ? false : val)));
+      }, i * 180);
+      timersRef.current.push(t);
+    }
+
+    const doneTimer = window.setTimeout(() => {
+      setBlowIntensity(0);
+      setStage('CELEBRATING');
+    }, total * 180 + 1100);
+    timersRef.current.push(doneTimer);
   };
 
   // Direct tap on candles during WISHING stage
   const handleCandleTap = () => {
-    if (stage !== 'WISHING' || !candleLit) return;
-    setBlowIntensity(0.9);
+    if (stage !== 'WISHING' || !candleLit || isExtinguishing) return;
+    setBlowIntensity(0.92);
     sound.playBlow();
-    setTimeout(() => {
-      handleExtinguish();
-    }, 280);
+    handleExtinguish();
   };
 
   // Restart / Reset
   const handleRestart = () => {
+    clearTimers();
     sound.setScene('game');
     setActiveItems(new Set());
-    setCandleLit(true);
+    setCakeDesign(DEFAULT_CAKE_DESIGN);
+    setLitCandles(Array(DEFAULT_CAKE_DESIGN.candleCount).fill(true));
+    setIsExtinguishing(false);
     setBlowIntensity(0);
     setStage('DECORATING');
   };
@@ -103,7 +148,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#faf7f2] flex flex-col justify-between overflow-x-hidden pb-[env(safe-area-inset-bottom)] selection:bg-amber-200">
+    <div className="birthday min-h-[100dvh] flex flex-col justify-between overflow-x-hidden pb-[env(safe-area-inset-bottom)] selection:bg-amber-200">
       {/* Top Header */}
       <TopBar
         stage={stage}
@@ -114,35 +159,47 @@ export default function App() {
       />
 
       {/* Main Interactive Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center px-2 sm:px-4 max-w-5xl w-full mx-auto pb-3 sm:pb-4">
+      <main className="party-layout">
         {/* Interactive Room Canvas */}
-        <div className="w-full relative flex-1 flex items-center justify-center">
+        <div className="min-w-0 w-full">
           <RoomCanvas
             stage={stage}
             activeItems={activeItems}
             highlightItem={stage === 'DECORATING' ? nextItemToPlace : null}
             onHotspotClick={handlePlaceItem}
             candleLit={candleLit}
+            litCandles={litCandles}
+            cakeDesign={cakeDesign}
             blowIntensity={blowIntensity}
             onCandleTap={handleCandleTap}
           />
         </div>
 
         {/* Dynamic Controls based on stage */}
-        <div className="w-full">
+        <div className="party-controls">
           {stage === 'DECORATING' && (
-            <DecorateGuide
-              activeItems={activeItems}
-              onSelectItem={handlePlaceItem}
-              onAutoDecorateAll={handleAutoDecorateAll}
-            />
+            <>
+              <label className="recipient">
+                送给
+                <input maxLength={16} value={recipient} placeholder="寿星的名字（选填）"
+                  onChange={event => setRecipient(event.target.value)} />
+              </label>
+              <DecorateGuide
+                activeItems={activeItems}
+                onSelectItem={handlePlaceItem}
+                onAutoDecorateAll={handleAutoDecorateAll}
+              />
+            </>
           )}
 
           {stage === 'WISHING' && (
             <CandleWishStage
               onExtinguish={handleExtinguish}
               candleLit={candleLit}
+              isExtinguishing={isExtinguishing}
               onBlowIntensityChange={setBlowIntensity}
+              cakeDesign={cakeDesign}
+              onUpdateCakeDesign={handleUpdateCakeDesign}
             />
           )}
         </div>
@@ -151,6 +208,7 @@ export default function App() {
       {/* Grand Celebration Modal */}
       {stage === 'CELEBRATING' && (
         <CelebrationModal
+          recipient={recipient.trim() || "你"}
           onRestart={handleRestart}
           onOpenBgm={() => handleOpenBgm('card')}
         />

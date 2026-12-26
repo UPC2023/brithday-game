@@ -19,7 +19,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenBgm,
 }) => {
   return (
-    <header className="w-full max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+    <header className="w-full max-w-[1200px] mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
       {/* Brand title */}
       <div className="flex items-center gap-2 min-w-0">
         <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-rose-400 flex items-center justify-center text-white shadow-sm shrink-0">
@@ -31,7 +31,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </h1>
           <p className="text-[11px] text-stone-500 hidden sm:block">
             {stage === 'DECORATING' && '亲手装点温馨生日房间'}
-            {stage === 'WISHING' && '闭眼许愿，感应吹灭蜡烛'}
+            {stage === 'WISHING' && '许个愿，轻点蜡烛或吹气'}
             {stage === 'CELEBRATING' && '烟花礼炮与温馨祝福'}
           </p>
         </div>
@@ -57,8 +57,8 @@ export const TopBar: React.FC<TopBarProps> = ({
           title="指定背景音乐"
         >
           <Music className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-rose-500 shrink-0" />
-          <span className="sm:hidden">音乐</span>
-          <span className="hidden sm:inline">BGM音乐</span>
+          <span className="hidden min-[360px]:inline sm:hidden">音乐</span>
+          <span className="hidden sm:inline">背景音乐</span>
         </button>
 
         <button

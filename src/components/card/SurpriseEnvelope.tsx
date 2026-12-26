@@ -115,10 +115,10 @@ export const SurpriseEnvelope: React.FC<SurpriseEnvelopeProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-amber-800/15">
               <div className="min-w-0">
                 <p className="text-xs text-rose-800/80 font-medium">
-                  致最珍爱的{blessing.recipient}
+                  致 {blessing.recipient}
                 </p>
                 <h4 className="font-card-serif text-xl sm:text-2xl font-bold text-[#7a1626] mt-0.5">
-                  {blessing.letterTitle || '给您的一封生日信'}
+                  {blessing.letterTitle || '给你的一封生日信'}
                 </h4>
               </div>
 
@@ -149,7 +149,7 @@ export const SurpriseEnvelope: React.FC<SurpriseEnvelopeProps> = ({
               <div className="space-y-3.5 text-left font-sans">
                 <div>
                   <label className="text-xs font-semibold text-[#6b1121] block mb-1">
-                    称呼与年龄
+                    称呼与年龄（年龄选填）
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -162,9 +162,10 @@ export const SurpriseEnvelope: React.FC<SurpriseEnvelopeProps> = ({
                     <input
                       type="number"
                       inputMode="numeric"
-                      value={blessing.age}
+                      min={1} max={150}
+                      value={blessing.age || ''}
                       onChange={(e) =>
-                        onUpdateBlessing({ ...blessing, age: Number(e.target.value) || 0 })
+                        onUpdateBlessing({ ...blessing, age: Math.max(0, Math.min(150, Math.trunc(Number(e.target.value)))) })
                       }
                       className="w-24 px-3 py-2 text-base sm:text-sm rounded-lg border border-amber-800/25 bg-white/90 text-stone-900 focus:outline-none focus:ring-2 focus:ring-rose-500/50 tabular-nums"
                       placeholder="年龄"
@@ -181,7 +182,7 @@ export const SurpriseEnvelope: React.FC<SurpriseEnvelopeProps> = ({
                     value={blessing.letterTitle || ''}
                     onChange={(e) => onUpdateBlessing({ ...blessing, letterTitle: e.target.value })}
                     className="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-amber-800/25 bg-white/90 text-stone-900 focus:outline-none focus:ring-2 focus:ring-rose-500/50"
-                    placeholder="给您的一封生日信"
+                    placeholder="给你的一封生日信"
                   />
                 </div>
 

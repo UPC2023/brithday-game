@@ -41,7 +41,7 @@ export const ReasonsGrid: React.FC<ReasonsGridProps> = ({ reasons }) => {
         <div>
           <p className="text-xs text-amber-200/80 tracking-wide mb-1">第二份惊喜</p>
           <h3 className="font-card-serif text-2xl sm:text-3xl font-bold text-[#fff8f2]">
-            为什么您如此特别
+            送给你的六个祝愿
           </h3>
         </div>
         <button

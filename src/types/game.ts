@@ -36,3 +36,14 @@ export interface ReasonItem {
   title: string;
   description: string;
 }
+
+export type CakeFlavor = 'chocolate' | 'vanilla' | 'berry';
+export type CakeGlowTheme = 'warm' | 'starlight';
+export type CakeTopping = 'cream' | 'fruit' | 'gold' | 'choco' | 'cane';
+
+export interface CakeDesign {
+  flavor: CakeFlavor;
+  glowTheme: CakeGlowTheme;
+  candleCount: 1 | 3 | 5;
+  toppings: CakeTopping[];
+}
